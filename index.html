@@ -69,7 +69,7 @@
       <div style="display:flex;flex-direction:column;line-height:1.15;">
         <div style="display:flex;align-items:center;gap:6px;">
           <span style="font-weight:900;letter-spacing:1.5px;font-size:16px;color:#ffffff;">MIX<span style="color:#00e5ff;">WALL</span></span>
-          <span id="spotCount" style="font-size: 11px; color: #adadb8;">• Speakers (0/20)</span>
+          <span id="spotCount" style="font-size: 11px; color: #adadb8;">• Fans (0/15)</span>
         </div>
         <span style="font-size:10px;letter-spacing:1.1px;color:#bf94ff;font-weight:700;text-transform:uppercase;">Feel The Beat. See The Crowd.</span>
       </div>
@@ -101,7 +101,7 @@
       <div class="name-tag">Main Broadcast</div>
     </div>
     <div class="grid-pane" id="videoGrid">
-      <div class="video-tile" id="placeholderTile"><span style="padding:12px;text-align:center;">Click Join Wall to join the speaker stack &amp; chat (Max 20)</span></div>
+      <div class="video-tile" id="placeholderTile"><span style="padding:12px;text-align:center;">Click Join Wall to join the speaker stack &amp; chat (Max 15)</span></div>
     </div>
     <div class="chat-pane" id="chatPane">
       <div class="chat-header">
@@ -340,7 +340,7 @@
 
     function updateCount() {
       var count = document.querySelectorAll("#videoGrid .video-tile:not(#placeholderTile)").length + (spotlightedTile ? 1 : 0);
-      document.getElementById("spotCount").textContent = "• Speakers (" + count + "/20)";
+      document.getElementById("spotCount").textContent = "• Speakers (" + count + "/15)";
     }
 
     function loadSDK() {
@@ -374,7 +374,7 @@
           return;
         }
         if (data.error === "FULL") {
-          alert("The speaker stack is full (20/20 cameras active)! Please try joining again once someone logs out.");
+          alert("The speaker stack is full (15/15 cameras active)! Please try joining again once someone logs out.");
           document.getElementById("joinBtn").disabled = false;
           return;
         }
