@@ -388,7 +388,8 @@
       document.getElementById("joinBtn").disabled = true;
       try {
         await loadSDK();
-        var res = await fetch(TOKEN_ENDPOINT + "?room=amp-show&role=" + role + "&username=" + encodeURIComponent(name));
+        var uniqueId = name + "#" + Math.floor(1000 + Math.random() * 9000);
+        var res = await fetch(TOKEN_ENDPOINT + "?room=amp-show&role=" + role + "&username=" + encodeURIComponent(uniqueId));
         var rawText = await res.text();
         var data;
         try { data = JSON.parse(rawText); } catch(e) { throw new Error("Worker returned non-JSON: " + rawText.slice(0, 80)); }
@@ -467,7 +468,7 @@
       v.muted = true;
       var tag = document.createElement("div");
       tag.className = "name-tag";
-      tag.textContent = id;
+      tag.textContent = id.split("#")[0];
       tile.appendChild(v);
       tile.appendChild(tag);
 
