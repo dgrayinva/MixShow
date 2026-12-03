@@ -408,6 +408,7 @@
 
         room = new LivekitClient.Room({ adaptiveStream: true, dynacast: true });
         room.on(LivekitClient.RoomEvent.TrackSubscribed, function(track, pub, p) {
+          if (p.isLocal) return;
           if (track.kind === LivekitClient.Track.Kind.Video) attachTrack(track, p.identity, p.metadata, false);
         });
         room.on(LivekitClient.RoomEvent.ParticipantDisconnected, function(p) {
