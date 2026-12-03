@@ -123,8 +123,9 @@
   </div>
   <script>
     var params = new URLSearchParams(window.location.search);
-    var isHost = params.get("host") === "true";
-    var isDJ = params.get("dj") === "true";
+    var hash = window.location.hash.toLowerCase();
+    var isHost = params.get("host") === "true" || hash === "#host";
+    var isDJ = params.get("dj") === "true" || hash === "#dj";
     var obsMode = params.get("obs");
     var role = isHost ? "host" : (isDJ ? "dj" : "fan");
 
