@@ -28,6 +28,7 @@
     .video-tile iframe { width: 100%; height: 100%; object-fit: cover; border: none; }
     video { transform: scaleX(-1); }
     .name-tag { position: absolute; bottom: 5px; left: 50%; transform: translateX(-50%); background: #18181b; border: 1px solid #52525b; color: #e4e4e7; padding: 1px 7px; border-radius: 2px; font-family: ui-monospace, monospace; font-size: 10px; letter-spacing: 0.6px; text-transform: uppercase; white-space: nowrap; z-index: 2; }
+    .kick-btn { position: absolute; top: 6px; right: 6px; background: #eb0400 !important; color: #fff; border: none; border-radius: 4px; padding: 2px 6px; font-size: 10px; cursor: pointer; z-index: 3; }
     .chat-pane { width: 280px; background: #18181b; border-left: 1px solid #2f2f35; display: flex; flex-direction: column; }
     .chat-pane.closed { display: none; }
     .chat-header { padding: 10px 12px; font-size: 12px; font-weight: 700; border-bottom: 1px solid #2f2f35; display: flex; justify-content: space-between; align-items: center; color: #adadb8; }
@@ -96,8 +97,8 @@
   <div class="split-container" id="splitContainer">
     <div class="main-stage" id="twitchBox">
       <select id="channelSwitch" onchange="switchTwitchChannel(this.value)">
-        <option value="ampdjs">Live: ampdjs</option>
-        <option value="djtripinva">Test: djtripinva</option>
+        <option value="djtripinva">Live: djtripinva</option>
+        <option value="ampdjs">Alt: ampdjs</option>
       </select>
       <div class="name-tag">Main Broadcast</div>
     </div>
@@ -134,8 +135,8 @@
       if (obsMode === "dj") document.body.classList.add("obs-dj-only");
     }
 
-    var HOST_TWITCH = "ampdjs";
-    var TEST_TWITCH = "djtripinva";
+    var DEFAULT_TWITCH = "djtripinva";
+    var ALT_TWITCH = "ampdjs";
     var twitchFrame = null;
 
     function switchTwitchChannel(channelName) {
@@ -148,7 +149,7 @@
       twitchFrame = document.createElement("iframe");
       twitchFrame.allowFullscreen = true;
       document.getElementById("twitchBox").appendChild(twitchFrame);
-      switchTwitchChannel(HOST_TWITCH);
+      switchTwitchChannel(DEFAULT_TWITCH);
 
       if (isDJ || isHost) {
         document.getElementById("channelSwitch").style.display = "block";
@@ -205,7 +206,7 @@
         alert("Click 'Join Wall' first so you can chat with the room!");
         return;
       }
-      var name = document.getElementById("username").value.trim() || (isDJ ? "Guest DJ" : "Fan");
+      var name = document.getElementById("username").value.trim() || (isDJ || isHost ? "DJ" : "Fan");
       appendChat(name + " (You)", text, role);
       var payload = JSON.stringify({ type: "chat", sender: name, text: text, role: role });
       room.localParticipant.publishData(new TextEncoder().encode(payload), { reliable: true });
@@ -381,14 +382,26 @@
     }
 
     async function joinWall(viewOnly) {
-      var name = document.getElementById("username").value.trim() || (isDJ ? "Guest DJ" : "Fan");
+      if (!isHost && !isDJ) {
+        try {
+          var u1 = "https://decapi.", u2 = "me/twitch/uptime/", u3 = "djtripinva";
+          var liveCheck = await fetch(u1 + u2 + u3);
+          var statusText = await liveCheck.text();
+          if (statusText.toLowerCase().indexOf("offline") !== -1) {
+            alert("MIXWALL is currently closed! The speaker wall opens automatically as soon as djtripinva goes live on Twitch.");
+            return;
+          }
+        } catch (e) {}
+      }
+
+      var name = document.getElementById("username").value.trim() || (isDJ || isHost ? "DJ" : "Fan");
+      var uniqueId = name + "#" + Math.floor(1000 + Math.random() * 9000);
       var ph = document.getElementById("placeholderTile");
       if (ph) ph.remove();
 
       document.getElementById("joinBtn").disabled = true;
       try {
         await loadSDK();
-        var uniqueId = name + "#" + Math.floor(1000 + Math.random() * 9000);
         var res = await fetch(TOKEN_ENDPOINT + "?room=amp-show&role=" + role + "&username=" + encodeURIComponent(uniqueId));
         var rawText = await res.text();
         var data;
@@ -438,7 +451,7 @@
         await room.connect(LIVEKIT_URL, data.token);
 
         if (!viewOnly) {
-          var camOpts = isDJ ? { resolution: { width: 1280, height: 720, frameRate: 30 } } : { resolution: { width: 320, height: 180, frameRate: 15 } };
+          var camOpts = (isDJ || isHost) ? { resolution: { width: 1280, height: 720, frameRate: 30 } } : { resolution: { width: 320, height: 180, frameRate: 15 } };
           await room.localParticipant.setCameraEnabled(true, camOpts);
           await room.localParticipant.setMicrophoneEnabled(false);
 
@@ -463,7 +476,7 @@
       var meta = {};
       try { meta = JSON.parse(metaStr || "{}"); } catch(e) {}
       var tile = document.createElement("div");
-      tile.className = "video-tile" + (meta.role === "dj" ? " dj-tile" : "") + (isMe ? " is-me" : "");
+      tile.className = "video-tile" + ((meta.role === "dj" || meta.role === "host") ? " dj-tile" : "") + (isMe ? " is-me" : "");
       tile.id = sid;
       var v = track.attach();
       v.muted = true;
@@ -478,7 +491,7 @@
         kb.className = "kick-btn";
         kb.textContent = "✕ Kick & Block";
         kb.onclick = function() {
-          if (confirm("Kick and block " + id + " from rejoining?")) {
+          if (confirm("Kick and block " + id.split("#")[0] + " from rejoining?")) {
             fetch(TOKEN_ENDPOINT + "?action=kick&room=amp-show&target=" + encodeURIComponent(id));
           }
         };
