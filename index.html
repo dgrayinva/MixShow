@@ -135,8 +135,8 @@
       if (obsMode === "dj") document.body.classList.add("obs-dj-only");
     }
 
-    var DEFAULT_TWITCH = "djtripinva";
-    var ALT_TWITCH = "ampdjs";
+    var DEFAULT_TWITCH = "ampdjs";
+    var ALT_TWITCH = "djtripinva";
     var twitchFrame = null;
 
     function switchTwitchChannel(channelName) {
@@ -384,11 +384,11 @@
     async function joinWall(viewOnly) {
       if (!isHost && !isDJ) {
         try {
-          var u1 = "https://decapi.", u2 = "me/twitch/uptime/", u3 = "djtripinva";
+          var u1 = "https://decapi.", u2 = "me/twitch/uptime/", u3 = "ampdjs";
           var liveCheck = await fetch(u1 + u2 + u3);
           var statusText = await liveCheck.text();
           if (statusText.toLowerCase().indexOf("offline") !== -1) {
-            alert("MIXWALL is currently closed! The speaker wall opens automatically as soon as djtripinva goes live on Twitch.");
+            alert("MIXWALL is currently closed! The speaker wall opens automatically as soon as ampdjs goes live on Twitch.");
             return;
           }
         } catch (e) {}
