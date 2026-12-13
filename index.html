@@ -18,17 +18,16 @@
     button.emoji-btn { background: #1f1f23; border: 1px solid #3a3a3d; font-size: 15px; padding: 4px 8px; }
     button.leave { background: #eb0400; display: none; }
     .split-container { display: flex; flex: 1; overflow: hidden; position: relative; }
-    .main-stage { flex: 1.2; background: #000; border-right: 1px solid #2f2f35; position: relative; }
-    .main-stage iframe, .main-stage video { width: 100%; height: 100%; border: none; display: block; object-fit: cover; border-radius: 0; }
+    .main-stage { flex: 1.2; background: #000; border-right: 1px solid #2f2f35; position: relative; display: flex; align-items: center; justify-content: center; }
+    .main-stage iframe, .main-stage video { width: 100%; height: 100%; border: none; display: block; object-fit: cover; }
     #channelSwitch { position: absolute; top: 8px; left: 8px; z-index: 10; background: rgba(24, 24, 27, 0.92); color: #efeff1; border: 1px solid #9147ff; border-radius: 4px; padding: 4px 8px; font-size: 12px; font-weight: 600; cursor: pointer; display: none; }
-    .grid-pane { flex: 1; padding: 14px; overflow-y: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); grid-auto-rows: 148px; gap: 6px; align-content: start; background: repeating-linear-gradient(0deg, #0b0b0d 0px, #0b0b0d 4px, #101014 4px, #101014 8px); }
-    .video-tile { position: relative; height: 148px; border-radius: 5px; overflow: hidden; display: flex; align-items: center; justify-content: center; color: #adadb8; font-size: 12px; border: 3px solid #27272a; background: radial-gradient(circle at 8px 8px, #71717a 2px, transparent 3px), radial-gradient(circle at calc(100% - 8px) 8px, #71717a 2px, transparent 3px), radial-gradient(circle at 8px calc(100% - 8px), #71717a 2px, transparent 3px), radial-gradient(circle at calc(100% - 8px) calc(100% - 8px), #71717a 2px, transparent 3px), radial-gradient(circle at center, #1c1c21 45%, #0e0e11 100%); box-shadow: inset 0 0 14px #000, 0 4px 8px rgba(0,0,0,0.75); }
-    .video-tile.dj-tile { border-color: #9147ff; box-shadow: inset 0 0 14px #000, 0 0 12px rgba(145, 71, 255, 0.45); }
-    .video-tile video { width: 114px; height: 114px; border-radius: 50%; object-fit: cover; border: 5px solid #27272a; box-shadow: 0 0 0 2px #52525b, inset 0 0 12px rgba(0,0,0,0.85); }
-    .video-tile iframe { width: 100%; height: 100%; object-fit: cover; border: none; }
+    .grid-pane { flex: 1; padding: 12px; overflow-y: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); grid-auto-rows: 135px; gap: 10px; align-content: start; background: #0e0e10; }
+    .video-tile { position: relative; background: #1f1f23; border-radius: 8px; overflow: hidden; border: 1px solid #3a3a3d; display: flex; align-items: center; justify-content: center; color: #adadb8; font-size: 12px; height: 135px; }
+    .video-tile.dj-tile { border: 2px solid #9147ff; box-shadow: 0 0 12px rgba(145, 71, 255, 0.35); }
+    .video-tile video, .video-tile iframe { width: 100%; height: 100%; object-fit: cover; border: none; }
     video { transform: scaleX(-1); }
-    .name-tag { position: absolute; bottom: 5px; left: 50%; transform: translateX(-50%); background: #18181b; border: 1px solid #52525b; color: #e4e4e7; padding: 1px 7px; border-radius: 2px; font-family: ui-monospace, monospace; font-size: 10px; letter-spacing: 0.6px; text-transform: uppercase; white-space: nowrap; z-index: 2; }
-    .kick-btn { position: absolute; top: 6px; right: 6px; background: #eb0400 !important; color: #fff; border: none; border-radius: 4px; padding: 2px 6px; font-size: 10px; cursor: pointer; z-index: 3; }
+    .name-tag { position: absolute; bottom: 6px; left: 6px; background: rgba(0, 0, 0, 0.78); color: #fff; padding: 2px 7px; border-radius: 4px; font-size: 11px; font-weight: 600; z-index: 2; }
+    .kick-btn { position: absolute; top: 6px; right: 6px; background: #eb0400 !important; color: #fff; border: none; border-radius: 4px; padding: 3px 7px; font-size: 11px; font-weight: 700; cursor: pointer; z-index: 5; }
     .chat-pane { width: 280px; background: #18181b; border-left: 1px solid #2f2f35; display: flex; flex-direction: column; }
     .chat-pane.closed { display: none; }
     .chat-header { padding: 10px 12px; font-size: 12px; font-weight: 700; border-bottom: 1px solid #2f2f35; display: flex; justify-content: space-between; align-items: center; color: #adadb8; }
@@ -71,7 +70,7 @@
       <div style="display:flex;flex-direction:column;line-height:1.15;">
         <div style="display:flex;align-items:center;gap:6px;">
           <span style="font-weight:900;letter-spacing:1.5px;font-size:16px;color:#ffffff;">MIX<span style="color:#00e5ff;">WALL</span></span>
-          <span id="spotCount" style="font-size: 11px; color: #adadb8;">• Speakers (0/15)</span>
+          <span id="spotCount" style="font-size: 11px; color: #adadb8;">• Fans (0/15)</span>
         </div>
         <span style="font-size:10px;letter-spacing:1.1px;color:#bf94ff;font-weight:700;text-transform:uppercase;">Feel The Beat. See The Crowd.</span>
       </div>
@@ -90,20 +89,21 @@
       <button id="crowdBtn" class="toggle" onclick="toggleCrowd()">Hide Crowd</button>
       <button id="spotlightBtn" class="spotlight" onclick="spotlightRandom()">Spotlight</button>
       <input type="text" id="username" placeholder="Your Name" />
-      <button id="joinBtn" onclick="joinWall()">Join Wall</button>
+      <button id="joinBtn" onclick="joinWall(false)">Join Wall</button>
       <button id="leaveBtn" class="leave" onclick="leaveWall()">Leave</button>
     </div>
   </header>
   <div class="split-container" id="splitContainer">
     <div class="main-stage" id="twitchBox">
       <select id="channelSwitch" onchange="switchTwitchChannel(this.value)">
-        <option value="ampdjs">Alt: ampdjs</option>
-        <option value="djtripinva">Live: djtripinva</option>
+        <option value="ampdjs">Live: ampdjs</option>
+        <option value="djtripinva">Test: djtripinva</option>
+        <option value="none">Host Mode: Preview Off (Saves OBS CPU)</option>
       </select>
       <div class="name-tag">Main Broadcast</div>
     </div>
     <div class="grid-pane" id="videoGrid">
-      <div class="video-tile" id="placeholderTile"><span style="padding:12px;text-align:center;">Want on the dancefloor? Type your name & click Join Wall to share your live video & chat (Muted • Max 15)</span></div>
+      <div class="video-tile" id="placeholderTile"><span style="padding:12px;text-align:center;">Enter your name above &amp; click Join Wall to share your live camera &amp; chat (Mics muted • Max 15)</span></div>
     </div>
     <div class="chat-pane" id="chatPane">
       <div class="chat-header">
@@ -111,7 +111,7 @@
         <button class="toggle" style="padding:2px 6px;font-size:11px;" onclick="toggleChat()">✕</button>
       </div>
       <div class="chat-messages" id="chatMessages">
-        <div class="chat-msg" style="color:#adadb8;">Click Join Wall above to chat live with the DJs and crowd!</div>
+        <div class="chat-msg" style="color:#adadb8;">Enter your name above &amp; click Join Wall to turn on your camera &amp; chat live!</div>
       </div>
       <form class="chat-form" onsubmit="sendChat(event)">
         <input type="text" id="chatInput" placeholder="Say something..." maxlength="200" />
@@ -136,11 +136,14 @@
     }
 
     var DEFAULT_TWITCH = "ampdjs";
-    var ALT_TWITCH = "djtripinva";
     var twitchFrame = null;
 
     function switchTwitchChannel(channelName) {
       if (!twitchFrame) return;
+      if (channelName === "none") {
+        twitchFrame.src = "about:blank";
+        return;
+      }
       var p1 = "https://player.", p2 = "twitch.tv/", p3 = "?channel=" + encodeURIComponent(channelName), p4 = "&parent=dgrayinva.github.io", p5 = "&muted=false";
       twitchFrame.src = p1 + p2 + p3 + p4 + p5;
     }
@@ -149,10 +152,16 @@
       twitchFrame = document.createElement("iframe");
       twitchFrame.allowFullscreen = true;
       document.getElementById("twitchBox").appendChild(twitchFrame);
-      switchTwitchChannel(DEFAULT_TWITCH);
 
-      if (isDJ || isHost) {
+      if (isHost) {
         document.getElementById("channelSwitch").style.display = "block";
+        document.getElementById("channelSwitch").value = "none";
+        switchTwitchChannel("none");
+      } else {
+        switchTwitchChannel(DEFAULT_TWITCH);
+        if (isDJ) {
+          document.getElementById("channelSwitch").style.display = "block";
+        }
       }
     }
 
@@ -230,7 +239,7 @@
       if (spotlightedTile) return resetSpotlight();
       var split = document.getElementById("splitContainer"), grid = document.getElementById("videoGrid"), tb = document.getElementById("twitchBox");
       var tiles = Array.from(grid.querySelectorAll(".video-tile")).filter(function(t) { return t.id !== "placeholderTile"; });
-      if (!tiles.length) return alert("No cameras active on the speaker stack yet!");
+      if (!tiles.length) return alert("No cameras active on the wall yet!");
       var pick = tiles[Math.floor(Math.random() * tiles.length)];
       spotlightedTile = pick;
       pick.classList.remove("video-tile");
@@ -363,10 +372,11 @@
     var LIVEKIT_URL = "wss://" + "amp-py17bq2u" + ".livekit.cloud";
     var TOKEN_ENDPOINT = "https://" + "late-voice-bceb.devingslk" + ".workers.dev";
     var room;
+    var isJoining = false;
 
     function updateCount() {
       var count = document.querySelectorAll("#videoGrid .video-tile:not(#placeholderTile)").length + (spotlightedTile ? 1 : 0);
-      document.getElementById("spotCount").textContent = "• Speakers (" + count + "/15)";
+      document.getElementById("spotCount").textContent = "• Fans (" + count + "/15)";
     }
 
     function loadSDK() {
@@ -382,24 +392,30 @@
     }
 
     async function joinWall(viewOnly) {
+      if (isJoining || (room && room.state !== "disconnected")) return;
+
       if (!isHost && !isDJ) {
         try {
           var u1 = "https://decapi.", u2 = "me/twitch/uptime/", u3 = "ampdjs";
           var liveCheck = await fetch(u1 + u2 + u3);
           var statusText = await liveCheck.text();
           if (statusText.toLowerCase().indexOf("offline") !== -1) {
-            alert("MIXWALL is currently closed! The speaker wall opens automatically as soon as ampdjs goes live on Twitch.");
+            alert("MIXWALL is currently closed! The fan wall opens automatically as soon as ampdjs goes live on Twitch.");
             return;
           }
         } catch (e) {}
       }
+
+      isJoining = true;
+      var joinBtn = document.getElementById("joinBtn");
+      joinBtn.disabled = true;
+      joinBtn.textContent = "Connecting...";
 
       var name = document.getElementById("username").value.trim() || (isDJ || isHost ? "DJ" : "Fan");
       var uniqueId = name + "#" + Math.floor(1000 + Math.random() * 9000);
       var ph = document.getElementById("placeholderTile");
       if (ph) ph.remove();
 
-      document.getElementById("joinBtn").disabled = true;
       try {
         await loadSDK();
         var res = await fetch(TOKEN_ENDPOINT + "?room=amp-show&role=" + role + "&username=" + encodeURIComponent(uniqueId));
@@ -409,12 +425,16 @@
 
         if (data.error === "BANNED") {
           alert("You have been blocked from joining MIXWALL for this show.");
-          document.getElementById("joinBtn").disabled = false;
+          isJoining = false;
+          joinBtn.disabled = false;
+          joinBtn.textContent = "Join Wall";
           return;
         }
         if (data.error === "FULL") {
-          alert("The speaker stack is full (15/15 cameras active)! Please try joining again once someone logs out.");
-          document.getElementById("joinBtn").disabled = false;
+          alert("The fan wall is full (15/15 cameras active)! Please try joining again once someone logs out.");
+          isJoining = false;
+          joinBtn.disabled = false;
+          joinBtn.textContent = "Join Wall";
           return;
         }
         if (!data.token) throw new Error("Worker did not return a token: " + rawText.slice(0, 80));
@@ -462,15 +482,20 @@
           }
         }
 
-        document.getElementById("joinBtn").style.display = "none";
+        isJoining = false;
+        joinBtn.style.display = "none";
+        joinBtn.textContent = "Join Wall";
         document.getElementById("leaveBtn").style.display = "inline-block";
       } catch (err) {
         alert("Error: " + (err && err.message ? err.message : String(err)));
-        document.getElementById("joinBtn").disabled = false;
+        isJoining = false;
+        joinBtn.disabled = false;
+        joinBtn.textContent = "Join Wall";
       }
     }
 
     function attachTrack(track, id, metaStr, isMe) {
+      if (isMe && document.querySelector(".video-tile.is-me")) return;
       var sid = "tile-" + id.replace(/[^a-zA-Z0-9]/g, "_");
       if (document.getElementById(sid)) return;
       var meta = {};
@@ -486,7 +511,7 @@
       tile.appendChild(v);
       tile.appendChild(tag);
 
-      if (isHost && !isMe) {
+      if ((isHost || isDJ) && !isMe && meta.role !== "dj" && meta.role !== "host") {
         var kb = document.createElement("button");
         kb.className = "kick-btn";
         kb.textContent = "✕ Kick & Block";
@@ -503,6 +528,7 @@
     }
 
     async function leaveWall() {
+      isJoining = false;
       resetSpotlight();
       if (room) {
         var r = room;
@@ -511,8 +537,10 @@
       }
       document.getElementById("videoGrid").innerHTML = "";
       document.getElementById("leaveBtn").style.display = "none";
-      document.getElementById("joinBtn").style.display = "inline-block";
-      document.getElementById("joinBtn").disabled = false;
+      var joinBtn = document.getElementById("joinBtn");
+      joinBtn.style.display = "inline-block";
+      joinBtn.disabled = false;
+      joinBtn.textContent = "Join Wall";
       updateCount();
     }
 
