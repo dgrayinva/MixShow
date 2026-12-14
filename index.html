@@ -54,7 +54,7 @@
     body.obs-mode .grid-pane { flex: 1; padding: 0; gap: 4px; background: transparent; }
     body.obs-dj-only .video-tile:not(.dj-tile) { display: none !important; }
     body.obs-dj-only .grid-pane { grid-template-columns: 1fr; grid-auto-rows: 100dvh; }
-    body.hide-crowd .video-tile:not(.is-me):not(.dj-tile) { display: none; }
+     body.hide-crowd #videoGrid { display: none !important; }
     @media (max-width: 768px) { .split-container { flex-direction: column; } .main-stage { flex: none; height: 36dvh; border-right: none; border-bottom: 1px solid #2f2f35; } .chat-pane { width: 100%; flex: 1; border-left: none; } .split-container.chat-open .grid-pane { display: none; } input { width: 95px; } }
   </style>
 </head>
