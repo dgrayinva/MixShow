@@ -371,7 +371,7 @@
         room.localParticipant.publishData(new TextEncoder().encode(payload), { reliable: false });
       }
     }
-    var LIVEKIT_URL = "wss://" + "amp-py17bq2u" + ".livekit.cloud";
+        var LIVEKIT_URL = "wss://" + "amp-py17bq2u" + ".livekit.cloud";
     var TOKEN_ENDPOINT = "https://" + "late-voice-bceb.devingslk" + ".workers.dev";
     var room;
     var isJoining = false;
@@ -427,8 +427,9 @@
       joinBtn.disabled = true;
       joinBtn.textContent = "Connecting...";
 
-      var name = document.getElementById("username").value.trim() || (isDJ || isHost ? "DJ" : "Fan");
-      var uniqueId = name + "#" + Math.floor(1000 + Math.random() * 9000);
+      var rawName = document.getElementById("username").value.trim();
+      var name = rawName || (isDJ || isHost ? "DJ" : "Fan");
+      var uniqueId = rawName ? rawName : (name + "-" + Math.floor(100 + Math.random() * 900));
       var ph = document.getElementById("placeholderTile");
       if (ph) ph.remove();
 
@@ -559,6 +560,10 @@
       joinBtn.textContent = "Join Wall";
       updateCount();
     }
+
+    window.addEventListener("beforeunload", function() {
+      if (room) room.disconnect();
+    });
 
     if (obsMode) {
       document.getElementById("chatPane").classList.add("closed");
