@@ -88,6 +88,7 @@
       <button id="chatToggleBtn" class="toggle" onclick="toggleChat()">💬 Chat</button>
       <button id="crowdBtn" class="toggle" onclick="toggleCrowd()">Hide Crowd</button>
       <button id="spotlightBtn" class="spotlight" onclick="spotlightRandom()">Spotlight</button>
+      <button id="copyFanBtn" style="display:none;background:#00e5ff;color:#09090b;" onclick="copyGuestFanLink()">📋 Copy Fan Link</button>
       <input type="text" id="username" placeholder="Your Name" />
       <button id="joinBtn" onclick="joinWall(false)">Join Wall</button>
       <button id="leaveBtn" class="leave" onclick="leaveWall()">Leave</button>
@@ -138,7 +139,13 @@
       if (obsMode === "dj") document.body.classList.add("obs-dj-only");
     }
 
-    var urlChannel = (params.get("channel") || "").trim().toLowerCase();
+        var urlChannel = (params.get("channel") || "").trim().toLowerCase();
+    var isGuestDemo = (hashMode === "demo" || params.get("guest") === "true") && Boolean(demoKey);
+    if (isGuestDemo && urlChannel) {
+      isHost = true;
+      role = "host";
+    }
+
     var activeChannel = urlChannel || "ampdjs";
     var activeRoom = (activeChannel === "ampdjs" || activeChannel === "djtripinva") ? "amp-show" : ("mixwall-" + activeChannel);
     var twitchFrame = null;
@@ -155,22 +162,45 @@
 
     if (!obsMode) {
       var tb = document.getElementById("twitchBox");
-      var sel = document.getElementById("channelSwitch");
-      if (activeChannel !== "ampdjs" && activeChannel !== "djtripinva") {
-        sel.innerHTML = '<option value="' + activeChannel + '">Live: ' + activeChannel + '</option><option value="none">Host Mode: Preview Off (Saves OBS CPU)</option>';
-      }
-      twitchFrame = document.createElement("iframe");
-      twitchFrame.allowFullscreen = true;
-      tb.appendChild(twitchFrame);
-
-      if (isHost) {
-        sel.style.display = "block";
-        sel.value = "none";
-        switchTwitchChannel("none");
+      if (isGuestDemo && !urlChannel) {
+        tb.innerHTML = '<div style="padding:24px;text-align:center;max-width:360px;"><h3 style="margin-bottom:8px;color:#00e5ff;">Launch Your MIXWALL</h3><p style="font-size:13px;color:#adadb8;margin-bottom:14px;">Enter your Twitch username below to load your live stream and open your interactive fan wall.</p><input type="text" id="customChannelInput" placeholder="Twitch Username" style="width:180px;margin-right:6px;" /><button onclick="launchCustomRoom()">Load Stream</button></div>';
       } else {
-        switchTwitchChannel(activeChannel);
-        if (isDJ) sel.style.display = "block";
+        var sel = document.getElementById("channelSwitch");
+        if (activeChannel !== "ampdjs" && activeChannel !== "djtripinva") {
+          sel.innerHTML = '<option value="' + activeChannel + '">Live: ' + activeChannel + '</option><option value="none">Host Mode: Preview Off (Saves OBS CPU)</option>';
+        }
+        twitchFrame = document.createElement("iframe");
+        twitchFrame.allowFullscreen = true;
+        tb.appendChild(twitchFrame);
+
+        if (isHost) {
+          sel.style.display = "block";
+          sel.value = "none";
+          switchTwitchChannel("none");
+        } else {
+          switchTwitchChannel(activeChannel);
+          if (isDJ) sel.style.display = "block";
+        }
+
+        if (isGuestDemo && urlChannel) {
+          document.getElementById("copyFanBtn").style.display = "inline-block";
+        }
       }
+    }
+
+    function launchCustomRoom() {
+      var ch = document.getElementById("customChannelInput").value.trim().toLowerCase();
+      if (!ch) return alert("Please enter a Twitch username first!");
+      window.location.href = window.location.pathname + "?channel=" + encodeURIComponent(ch) + "#demo=" + encodeURIComponent(demoKey);
+    }
+
+    function copyGuestFanLink() {
+      var fanUrl = window.location.origin + window.location.pathname + "?channel=" + encodeURIComponent(activeChannel) + "&key=" + encodeURIComponent(demoKey);
+      navigator.clipboard.writeText(fanUrl).then(function() {
+        var btn = document.getElementById("copyFanBtn");
+        btn.textContent = "✅ Link Copied!";
+        setTimeout(function() { btn.textContent = "📋 Copy Fan Link"; }, 2500);
+      });
     }
 
     function toggleTheater() {
@@ -178,6 +208,7 @@
       var isTheater = document.body.classList.contains("theater-mode");
       document.getElementById("theaterBtn").textContent = isTheater ? "🎛️ Split View" : "📺 Theater";
     }
+
 
     var unreadCount = 0;
     function toggleChat() {
