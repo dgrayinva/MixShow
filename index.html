@@ -139,12 +139,14 @@
       if (obsMode === "dj") document.body.classList.add("obs-dj-only");
     }
 
-        var urlChannel = (params.get("channel") || "").trim().toLowerCase();
-    var isGuestDemo = (hashMode === "demo" || params.get("guest") === "true") && Boolean(demoKey);
-    if (isGuestDemo && urlChannel) {
+            var urlChannel = (params.get("channel") || "").trim().toLowerCase();
+    var isPreview = hashMode === "preview" || params.get("preview") === "true";
+    var isGuestDemo = ((hashMode === "demo" || params.get("guest") === "true") && Boolean(demoKey)) || isPreview;
+    if (isGuestDemo && urlChannel && !isPreview) {
       isHost = true;
       role = "host";
     }
+
 
     var activeChannel = urlChannel || "ampdjs";
     var activeRoom = (activeChannel === "ampdjs" || activeChannel === "djtripinva") ? "amp-show" : ("mixwall-" + activeChannel);
@@ -188,10 +190,11 @@
       }
     }
 
-    function launchCustomRoom() {
+        function launchCustomRoom() {
       var ch = document.getElementById("customChannelInput").value.trim().toLowerCase();
       if (!ch) return alert("Please enter a Twitch username first!");
-      window.location.href = window.location.pathname + "?channel=" + encodeURIComponent(ch) + "#demo=" + encodeURIComponent(demoKey);
+      var suffix = isPreview ? "#preview" : ("#demo=" + encodeURIComponent(demoKey));
+      window.location.href = window.location.pathname + "?channel=" + encodeURIComponent(ch) + suffix;
     }
 
     function copyGuestFanLink() {
@@ -447,6 +450,10 @@
     }
 
     async function joinWall(viewOnly) {
+      if (isPreview) {
+        alert("You are in MIXWALL Preview Mode! Feel free to test the Twitch player, Theater view, and club FX—message MIXWALL when you're ready to unlock live fan cameras & chat.");
+        return;
+      }
       if (isJoining || (room && room.state !== "disconnected")) return;
 
       var checkChannel = activeChannel || "ampdjs";
