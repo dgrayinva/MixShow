@@ -635,8 +635,14 @@
     } else if (window.matchMedia("(max-width: 768px)").matches) {
       document.getElementById("chatPane").classList.add("closed");
     }
-    </script>
-  <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "be2c8d6ba4314af1a3cab9b03b8e22c8"}'></script><!-- End Cloudflare Web Analytics -->
+    <script>
+    if (hashMode) {
+      var trackUrl = new URL(window.location.href);
+      trackUrl.searchParams.set("view", hashMode);
+      history.replaceState(null, "", trackUrl.pathname + trackUrl.search + trackUrl.hash);
+    }
+  </script>
+  <!-- Cloudflare Web Analytics --><script type='module' src='https://cloudflareinsights.com' data-cf-beacon='{"token": "be2c8d6ba4314af1a3cab9b03b8e22c8"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>
 
