@@ -124,9 +124,12 @@
   </div>
   <script>
     var params = new URLSearchParams(window.location.search);
-    var hash = window.location.hash.toLowerCase();
-    var isHost = params.get("host") === "true" || hash === "#host";
-    var isDJ = params.get("dj") === "true" || hash === "#dj";
+    var rawHash = window.location.hash;
+    var hashParts = rawHash.replace(/^#/, "").split("=");
+    var hashMode = (hashParts[0] || "").toLowerCase();
+    var demoKey = hashParts[1] || params.get("key") || "";
+    var isHost = (params.get("host") === "true" || hashMode === "host") && Boolean(demoKey);
+    var isDJ = (params.get("dj") === "true" || hashMode === "dj") && Boolean(demoKey);
     var obsMode = params.get("obs");
     var role = isHost ? "host" : (isDJ ? "dj" : "fan");
 
@@ -136,8 +139,8 @@
     }
 
     var urlChannel = (params.get("channel") || "").trim().toLowerCase();
-    var activeChannel = urlChannel || ((isHost || isDJ) ? "ampdjs" : "");
-    var activeRoom = (activeChannel === "ampdjs" || activeChannel === "djtripinva") ? "amp-show" : (activeChannel ? ("mixwall-" + activeChannel) : "");
+    var activeChannel = urlChannel || "ampdjs";
+    var activeRoom = (activeChannel === "ampdjs" || activeChannel === "djtripinva") ? "amp-show" : ("mixwall-" + activeChannel);
     var twitchFrame = null;
 
     function switchTwitchChannel(channelName) {
@@ -152,32 +155,22 @@
 
     if (!obsMode) {
       var tb = document.getElementById("twitchBox");
-      if (!activeChannel) {
-        tb.innerHTML = '<div style="padding:24px;text-align:center;max-width:360px;"><h3 style="margin-bottom:8px;color:#00e5ff;">Launch Your MIXWALL</h3><p style="font-size:13px;color:#adadb8;margin-bottom:14px;">Enter your Twitch username below to load your live stream and open your interactive fan wall.</p><input type="text" id="customChannelInput" placeholder="Twitch Username" style="width:180px;margin-right:6px;" /><button onclick="launchCustomRoom()">Load Stream</button></div>';
-      } else {
-        var sel = document.getElementById("channelSwitch");
-        if (activeChannel !== "ampdjs" && activeChannel !== "djtripinva") {
-          sel.innerHTML = '<option value="' + activeChannel + '">Live: ' + activeChannel + '</option><option value="none">Host Mode: Preview Off (Saves OBS CPU)</option>';
-        }
-        twitchFrame = document.createElement("iframe");
-        twitchFrame.allowFullscreen = true;
-        tb.appendChild(twitchFrame);
-
-        if (isHost) {
-          sel.style.display = "block";
-          sel.value = "none";
-          switchTwitchChannel("none");
-        } else {
-          switchTwitchChannel(activeChannel);
-          if (isDJ) sel.style.display = "block";
-        }
+      var sel = document.getElementById("channelSwitch");
+      if (activeChannel !== "ampdjs" && activeChannel !== "djtripinva") {
+        sel.innerHTML = '<option value="' + activeChannel + '">Live: ' + activeChannel + '</option><option value="none">Host Mode: Preview Off (Saves OBS CPU)</option>';
       }
-    }
+      twitchFrame = document.createElement("iframe");
+      twitchFrame.allowFullscreen = true;
+      tb.appendChild(twitchFrame);
 
-    function launchCustomRoom() {
-      var ch = document.getElementById("customChannelInput").value.trim().toLowerCase();
-      if (!ch) return alert("Please enter a Twitch username first!");
-      window.location.href = window.location.pathname + "?channel=" + encodeURIComponent(ch) + (window.location.hash || "");
+      if (isHost) {
+        sel.style.display = "block";
+        sel.value = "none";
+        switchTwitchChannel("none");
+      } else {
+        switchTwitchChannel(activeChannel);
+        if (isDJ) sel.style.display = "block";
+      }
     }
 
     function toggleTheater() {
@@ -236,6 +229,7 @@
       room.localParticipant.publishData(new TextEncoder().encode(payload), { reliable: true });
       input.value = "";
     }
+
     var spotlightedTile = null;
     function resetSpotlight() {
       if (!spotlightedTile) return;
@@ -385,7 +379,7 @@
         room.localParticipant.publishData(new TextEncoder().encode(payload), { reliable: false });
       }
     }
-    var LIVEKIT_URL = "wss://" + "amp-py17bq2u" + ".livekit.cloud";
+        var LIVEKIT_URL = "wss://" + "amp-py17bq2u" + ".livekit.cloud";
     var TOKEN_ENDPOINT = "https://" + "late-voice-bceb.devingslk" + ".workers.dev";
     var room;
     var isJoining = false;
@@ -424,15 +418,10 @@
     async function joinWall(viewOnly) {
       if (isJoining || (room && room.state !== "disconnected")) return;
 
-      if (!activeChannel && !obsMode) {
-        alert("Enter a Twitch username on the left first to load a live broadcast room!");
-        return;
-      }
-
       var checkChannel = activeChannel || "ampdjs";
       var roomName = activeRoom || "amp-show";
 
-      if (!isHost && !isDJ) {
+      if (!isHost && !isDJ && !demoKey) {
         try {
           var u1 = "https://decapi.", u2 = "me/twitch/uptime/", u3 = encodeURIComponent(checkChannel);
           var liveCheck = await fetch(u1 + u2 + u3);
@@ -457,11 +446,25 @@
 
       try {
         await loadSDK();
-        var res = await fetch(TOKEN_ENDPOINT + "?room=" + encodeURIComponent(roomName) + "&role=" + role + "&username=" + encodeURIComponent(uniqueId));
+        var res = await fetch(TOKEN_ENDPOINT + "?room=" + encodeURIComponent(roomName) + "&role=" + role + "&username=" + encodeURIComponent(uniqueId) + "&key=" + encodeURIComponent(demoKey));
         var rawText = await res.text();
         var data;
         try { data = JSON.parse(rawText); } catch(e) { throw new Error("Worker returned non-JSON: " + rawText.slice(0, 80)); }
 
+        if (data.error === "SHOW_OFFLINE") {
+          alert("MIXWALL is currently closed! The fan wall opens automatically as soon as ampdjs goes live on Twitch.");
+          isJoining = false;
+          joinBtn.disabled = false;
+          joinBtn.textContent = "Join Wall";
+          return;
+        }
+        if (data.error === "INVALID_DEMO_KEY") {
+          alert("A valid Demo Key is required to launch a custom DJ room. Contact MIXWALL for a demo link!");
+          isJoining = false;
+          joinBtn.disabled = false;
+          joinBtn.textContent = "Join Wall";
+          return;
+        }
         if (data.error === "BANNED") {
           alert("You have been blocked from joining MIXWALL for this show.");
           isJoining = false;
@@ -557,7 +560,7 @@
         kb.onclick = function() {
           var roomName = activeRoom || "amp-show";
           if (confirm("Kick and block " + id.split("#")[0] + " from rejoining?")) {
-            fetch(TOKEN_ENDPOINT + "?action=kick&room=" + encodeURIComponent(roomName) + "&target=" + encodeURIComponent(id));
+            fetch(TOKEN_ENDPOINT + "?action=kick&room=" + encodeURIComponent(roomName) + "&role=" + role + "&key=" + encodeURIComponent(demoKey) + "&target=" + encodeURIComponent(id));
           }
         };
         tile.appendChild(kb);
