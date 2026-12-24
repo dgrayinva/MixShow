@@ -135,12 +135,14 @@
       if (obsMode === "dj") document.body.classList.add("obs-dj-only");
     }
 
-    var DEFAULT_TWITCH = "ampdjs";
+    var urlChannel = (params.get("channel") || "").trim().toLowerCase();
+    var activeChannel = urlChannel || ((isHost || isDJ) ? "ampdjs" : "");
+    var activeRoom = (activeChannel === "ampdjs" || activeChannel === "djtripinva") ? "amp-show" : (activeChannel ? ("mixwall-" + activeChannel) : "");
     var twitchFrame = null;
 
     function switchTwitchChannel(channelName) {
       if (!twitchFrame) return;
-      if (channelName === "none") {
+      if (!channelName || channelName === "none") {
         twitchFrame.src = "about:blank";
         return;
       }
@@ -149,20 +151,33 @@
     }
 
     if (!obsMode) {
-      twitchFrame = document.createElement("iframe");
-      twitchFrame.allowFullscreen = true;
-      document.getElementById("twitchBox").appendChild(twitchFrame);
-
-      if (isHost) {
-        document.getElementById("channelSwitch").style.display = "block";
-        document.getElementById("channelSwitch").value = "none";
-        switchTwitchChannel("none");
+      var tb = document.getElementById("twitchBox");
+      if (!activeChannel) {
+        tb.innerHTML = '<div style="padding:24px;text-align:center;max-width:360px;"><h3 style="margin-bottom:8px;color:#00e5ff;">Launch Your MIXWALL</h3><p style="font-size:13px;color:#adadb8;margin-bottom:14px;">Enter your Twitch username below to load your live stream and open your interactive fan wall.</p><input type="text" id="customChannelInput" placeholder="Twitch Username" style="width:180px;margin-right:6px;" /><button onclick="launchCustomRoom()">Load Stream</button></div>';
       } else {
-        switchTwitchChannel(DEFAULT_TWITCH);
-        if (isDJ) {
-          document.getElementById("channelSwitch").style.display = "block";
+        var sel = document.getElementById("channelSwitch");
+        if (activeChannel !== "ampdjs" && activeChannel !== "djtripinva") {
+          sel.innerHTML = '<option value="' + activeChannel + '">Live: ' + activeChannel + '</option><option value="none">Host Mode: Preview Off (Saves OBS CPU)</option>';
+        }
+        twitchFrame = document.createElement("iframe");
+        twitchFrame.allowFullscreen = true;
+        tb.appendChild(twitchFrame);
+
+        if (isHost) {
+          sel.style.display = "block";
+          sel.value = "none";
+          switchTwitchChannel("none");
+        } else {
+          switchTwitchChannel(activeChannel);
+          if (isDJ) sel.style.display = "block";
         }
       }
+    }
+
+    function launchCustomRoom() {
+      var ch = document.getElementById("customChannelInput").value.trim().toLowerCase();
+      if (!ch) return alert("Please enter a Twitch username first!");
+      window.location.href = window.location.pathname + "?channel=" + encodeURIComponent(ch) + (window.location.hash || "");
     }
 
     function toggleTheater() {
@@ -221,7 +236,6 @@
       room.localParticipant.publishData(new TextEncoder().encode(payload), { reliable: true });
       input.value = "";
     }
-
     var spotlightedTile = null;
     function resetSpotlight() {
       if (!spotlightedTile) return;
@@ -371,7 +385,7 @@
         room.localParticipant.publishData(new TextEncoder().encode(payload), { reliable: false });
       }
     }
-        var LIVEKIT_URL = "wss://" + "amp-py17bq2u" + ".livekit.cloud";
+    var LIVEKIT_URL = "wss://" + "amp-py17bq2u" + ".livekit.cloud";
     var TOKEN_ENDPOINT = "https://" + "late-voice-bceb.devingslk" + ".workers.dev";
     var room;
     var isJoining = false;
@@ -410,13 +424,21 @@
     async function joinWall(viewOnly) {
       if (isJoining || (room && room.state !== "disconnected")) return;
 
+      if (!activeChannel && !obsMode) {
+        alert("Enter a Twitch username on the left first to load a live broadcast room!");
+        return;
+      }
+
+      var checkChannel = activeChannel || "ampdjs";
+      var roomName = activeRoom || "amp-show";
+
       if (!isHost && !isDJ) {
         try {
-          var u1 = "https://decapi.", u2 = "me/twitch/uptime/", u3 = "ampdjs";
+          var u1 = "https://decapi.", u2 = "me/twitch/uptime/", u3 = encodeURIComponent(checkChannel);
           var liveCheck = await fetch(u1 + u2 + u3);
           var statusText = await liveCheck.text();
           if (statusText.toLowerCase().indexOf("offline") !== -1) {
-            alert("MIXWALL is currently closed! The fan wall opens automatically as soon as ampdjs goes live on Twitch.");
+            alert("MIXWALL is currently closed! The fan wall opens automatically as soon as " + checkChannel + " goes live on Twitch.");
             return;
           }
         } catch (e) {}
@@ -435,7 +457,7 @@
 
       try {
         await loadSDK();
-        var res = await fetch(TOKEN_ENDPOINT + "?room=amp-show&role=" + role + "&username=" + encodeURIComponent(uniqueId));
+        var res = await fetch(TOKEN_ENDPOINT + "?room=" + encodeURIComponent(roomName) + "&role=" + role + "&username=" + encodeURIComponent(uniqueId));
         var rawText = await res.text();
         var data;
         try { data = JSON.parse(rawText); } catch(e) { throw new Error("Worker returned non-JSON: " + rawText.slice(0, 80)); }
@@ -533,8 +555,9 @@
         kb.className = "kick-btn";
         kb.textContent = "✕ Kick & Block";
         kb.onclick = function() {
+          var roomName = activeRoom || "amp-show";
           if (confirm("Kick and block " + id.split("#")[0] + " from rejoining?")) {
-            fetch(TOKEN_ENDPOINT + "?action=kick&room=amp-show&target=" + encodeURIComponent(id));
+            fetch(TOKEN_ENDPOINT + "?action=kick&room=" + encodeURIComponent(roomName) + "&target=" + encodeURIComponent(id));
           }
         };
         tile.appendChild(kb);
@@ -574,3 +597,4 @@
   </script>
 </body>
 </html>
+
