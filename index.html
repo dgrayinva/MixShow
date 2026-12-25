@@ -629,21 +629,29 @@
       if (room) room.disconnect();
     });
 
-    if (obsMode) {
+        if (obsMode) {
       document.getElementById("chatPane").classList.add("closed");
       joinWall(true);
     } else if (window.matchMedia("(max-width: 768px)").matches) {
       document.getElementById("chatPane").classList.add("closed");
     }
-    <script>
+
     if (hashMode) {
       var trackUrl = new URL(window.location.href);
       trackUrl.searchParams.set("view", hashMode);
       history.replaceState(null, "", trackUrl.pathname + trackUrl.search + trackUrl.hash);
     }
   </script>
-  <!-- Cloudflare Web Analytics --><script type='module' src='https://cloudflareinsights.com' data-cf-beacon='{"token": "be2c8d6ba4314af1a3cab9b03b8e22c8"}'></script><!-- End Cloudflare Web Analytics -->
+  <!-- Cloudflare Web Analytics -->
+  <script>
+    (function() {
+      var cf = document.createElement("script");
+      cf.type = "module";
+      cf.src = "https://static." + "cloudflareinsights.com" + "/beacon.min.js";
+      cf.setAttribute("data-cf-beacon", '{"token": "be2c8d6ba4314af1a3cab9b03b8e22c8"}');
+      document.body.appendChild(cf);
+    })();
+  </script>
+  <!-- End Cloudflare Web Analytics -->
 </body>
 </html>
-
-
