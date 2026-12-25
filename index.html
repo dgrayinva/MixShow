@@ -28,6 +28,13 @@
     video { transform: scaleX(-1); }
     .name-tag { position: absolute; bottom: 6px; left: 6px; background: rgba(0, 0, 0, 0.78); color: #fff; padding: 2px 7px; border-radius: 4px; font-size: 11px; font-weight: 600; z-index: 2; }
     .kick-btn { position: absolute; top: 6px; right: 6px; background: #eb0400 !important; color: #fff; border: none; border-radius: 4px; padding: 3px 7px; font-size: 11px; font-weight: 700; cursor: pointer; z-index: 5; }
+    .tile-react-bar { position: absolute; bottom: 6px; right: 6px; display: flex; gap: 4px; background: rgba(24, 24, 27, 0.85); border: 1px solid #3a3a3d; padding: 3px 7px; border-radius: 999px; opacity: 0; transition: opacity 0.2s ease; z-index: 6; }
+    .video-tile:hover .tile-react-bar, .video-tile.show-react .tile-react-bar, .main-stage:hover .tile-react-bar, .main-stage.show-react .tile-react-bar { opacity: 1; }
+    .tile-react-btn { background: none !important; border: none; font-size: 15px; cursor: pointer; padding: 1px 3px; line-height: 1; transition: transform 0.15s ease; }
+    .tile-react-btn:hover { transform: scale(1.25); opacity: 1; }
+    .tile-glow-love { box-shadow: inset 0 0 22px rgba(255, 77, 136, 0.9), 0 0 16px rgba(255, 77, 136, 0.75) !important; border-color: #ff4d88 !important; transition: box-shadow 0.25s ease; }
+    .tile-float-emoji { position: absolute; bottom: 14px; font-size: 24px; pointer-events: none; z-index: 8; animation: tileFloatUp 1.6s ease-out forwards; }
+    @keyframes tileFloatUp { 0% { transform: translateY(0) scale(0.7); opacity: 1; } 100% { transform: translateY(-110px) scale(1.35); opacity: 0; } }
     .chat-pane { width: 280px; background: #18181b; border-left: 1px solid #2f2f35; display: flex; flex-direction: column; }
     .chat-pane.closed { display: none; }
     .chat-header { padding: 10px 12px; font-size: 12px; font-weight: 700; border-bottom: 1px solid #2f2f35; display: flex; justify-content: space-between; align-items: center; color: #adadb8; }
@@ -50,7 +57,7 @@
     @keyframes heartPopSpray { 0% { transform: translate(-50%, -50%) scale(0.3) rotate(0deg); opacity: 1; } 75% { opacity: 1; } 100% { transform: translate(var(--tx), var(--ty)) scale(1.1) rotate(var(--rot)); opacity: 0; } }
     body.theater-mode #videoGrid, body.theater-mode #chatPane { display: none !important; }
     body.theater-mode .main-stage { flex: 1; height: 100%; border-right: none; border-bottom: none; }
-    body.obs-mode header, body.obs-mode #twitchBox, body.obs-mode #placeholderTile, body.obs-mode #chatPane { display: none !important; }
+    body.obs-mode header, body.obs-mode #twitchBox, body.obs-mode #placeholderTile, body.obs-mode #chatPane, body.obs-mode .tile-react-bar { display: none !important; }
     body.obs-mode .grid-pane { flex: 1; padding: 0; gap: 4px; background: transparent; }
     body.obs-dj-only .video-tile:not(.dj-tile) { display: none !important; }
     body.obs-dj-only .grid-pane { grid-template-columns: 1fr; grid-auto-rows: 100dvh; }
@@ -139,14 +146,13 @@
       if (obsMode === "dj") document.body.classList.add("obs-dj-only");
     }
 
-            var urlChannel = (params.get("channel") || "").trim().toLowerCase();
+    var urlChannel = (params.get("channel") || "").trim().toLowerCase();
     var isPreview = hashMode === "preview" || params.get("preview") === "true";
     var isGuestDemo = ((hashMode === "demo" || params.get("guest") === "true") && Boolean(demoKey)) || isPreview;
     if (isGuestDemo && urlChannel && !isPreview) {
       isHost = true;
       role = "host";
     }
-
 
     var activeChannel = urlChannel || "ampdjs";
     var activeRoom = (activeChannel === "ampdjs" || activeChannel === "djtripinva") ? "amp-show" : ("mixwall-" + activeChannel);
@@ -190,7 +196,7 @@
       }
     }
 
-        function launchCustomRoom() {
+    function launchCustomRoom() {
       var ch = document.getElementById("customChannelInput").value.trim().toLowerCase();
       if (!ch) return alert("Please enter a Twitch username first!");
       var suffix = isPreview ? "#preview" : ("#demo=" + encodeURIComponent(demoKey));
@@ -211,7 +217,6 @@
       var isTheater = document.body.classList.contains("theater-mode");
       document.getElementById("theaterBtn").textContent = isTheater ? "🎛️ Split View" : "📺 Theater";
     }
-
 
     var unreadCount = 0;
     function toggleChat() {
@@ -263,7 +268,6 @@
       room.localParticipant.publishData(new TextEncoder().encode(payload), { reliable: true });
       input.value = "";
     }
-
     var spotlightedTile = null;
     function resetSpotlight() {
       if (!spotlightedTile) return;
@@ -413,7 +417,62 @@
         room.localParticipant.publishData(new TextEncoder().encode(payload), { reliable: false });
       }
     }
-        var LIVEKIT_URL = "wss://" + "amp-py17bq2u" + ".livekit.cloud";
+    function attachTileReactionBar(tileEl, isMe) {
+      if (isMe || obsMode) return;
+      if (tileEl.querySelector(".tile-react-bar")) return;
+
+      var bar = document.createElement("div");
+      bar.className = "tile-react-bar";
+      ["❤️", "🫂"].forEach(function(emoji) {
+        var btn = document.createElement("button");
+        btn.className = "tile-react-btn";
+        btn.textContent = emoji;
+        btn.title = emoji === "❤️" ? "Send Love" : "Send Virtual Hug";
+        btn.onclick = function(e) {
+          e.stopPropagation();
+          sendTileReaction(tileEl.id, emoji);
+        };
+        bar.appendChild(btn);
+      });
+
+      tileEl.onclick = function() {
+        tileEl.classList.toggle("show-react");
+      };
+      tileEl.appendChild(bar);
+    }
+
+    function sendTileReaction(targetId, char) {
+      if (!room || room.state !== "connected") {
+        alert("Click 'Join Wall' first so you can send reactions!");
+        return;
+      }
+      if (!canTriggerFx()) return;
+      playTileReaction(targetId, char);
+      var payload = JSON.stringify({ type: "tilereact", targetId: targetId, char: char });
+      room.localParticipant.publishData(new TextEncoder().encode(payload), { reliable: false });
+    }
+
+    function playTileReaction(targetId, char) {
+      var tile = document.getElementById(targetId);
+      if (!tile) return;
+      tile.classList.add("tile-glow-love");
+      setTimeout(function() { tile.classList.remove("tile-glow-love"); }, 1200);
+
+      for (var i = 0; i < 6; i++) {
+        (function(idx) {
+          setTimeout(function() {
+            var el = document.createElement("div");
+            el.className = "tile-float-emoji";
+            el.textContent = char;
+            el.style.left = (20 + Math.random() * 60) + "%";
+            tile.appendChild(el);
+            setTimeout(function() { el.remove(); }, 1650);
+          }, idx * 110);
+        })(i);
+      }
+    }
+
+    var LIVEKIT_URL = "wss://" + "amp-py17bq2u" + ".livekit.cloud";
     var TOKEN_ENDPOINT = "https://" + "late-voice-bceb.devingslk" + ".workers.dev";
     var room;
     var isJoining = false;
@@ -544,6 +603,8 @@
               playClubFx(msg.mode);
             } else if (msg.type === "heartpop") {
               triggerHeartPop();
+            } else if (msg.type === "tilereact") {
+              playTileReaction(msg.targetId, msg.char);
             }
           } catch(e) {}
         });
@@ -573,7 +634,6 @@
         joinBtn.textContent = "Join Wall";
       }
     }
-
     function attachTrack(track, id, metaStr, isMe) {
       if (isMe && document.querySelector(".video-tile.is-me")) return;
       var sid = "tile-" + id.replace(/[^a-zA-Z0-9]/g, "_");
@@ -590,6 +650,7 @@
       tag.textContent = id.split("#")[0];
       tile.appendChild(v);
       tile.appendChild(tag);
+      attachTileReactionBar(tile, isMe);
 
       if ((isHost || isDJ) && !isMe && meta.role !== "dj" && meta.role !== "host") {
         var kb = document.createElement("button");
@@ -625,7 +686,7 @@
       updateCount();
     }
 
-        window.addEventListener("beforeunload", function() {
+    window.addEventListener("beforeunload", function() {
       if (room) room.disconnect();
     });
 
