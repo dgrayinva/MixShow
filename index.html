@@ -651,6 +651,12 @@
       cf.setAttribute("data-cf-beacon", '{"token": "be2c8d6ba4314af1a3cab9b03b8e22c8"}');
       document.body.appendChild(cf);
     })();
+    (function() {
+      var viewTag = hashMode || (params.get("obs") ? "obs-" + params.get("obs") : "main");
+      var chTag = urlChannel ? ("?channel=" + urlChannel) : "default";
+      var label = viewTag + " (" + chTag + ")";
+      fetch(TOKEN_ENDPOINT + "?action=track&label=" + encodeURIComponent(label)).catch(function() {});
+    })();
   </script>
   <!-- End Cloudflare Web Analytics -->
 </body>
