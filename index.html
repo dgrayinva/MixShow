@@ -625,24 +625,18 @@
       updateCount();
     }
 
-    window.addEventListener("beforeunload", function() {
+        window.addEventListener("beforeunload", function() {
       if (room) room.disconnect();
     });
 
-        if (obsMode) {
+    if (obsMode) {
       document.getElementById("chatPane").classList.add("closed");
       joinWall(true);
     } else if (window.matchMedia("(max-width: 768px)").matches) {
       document.getElementById("chatPane").classList.add("closed");
     }
-
-    if (hashMode) {
-      var trackUrl = new URL(window.location.href);
-      trackUrl.searchParams.set("view", hashMode);
-      history.replaceState(null, "", trackUrl.pathname + trackUrl.search + trackUrl.hash);
-    }
   </script>
-    <!-- Cloudflare Web Analytics -->
+  <!-- Cloudflare Web Analytics -->
   <script>
     (function() {
       var cf = document.createElement("script");
@@ -657,13 +651,8 @@
       var ch = (p.get("channel") || "").trim().toLowerCase();
       var chTag = ch ? ("?channel=" + ch) : "default";
       var label = viewTag + " (" + chTag + ")";
-      var trackUrl = "https://" + "late-voice-bceb.devingslk" + ".workers.dev/?action=track&label=" + encodeURIComponent(label);
-
-      if (navigator.sendBeacon) {
-        navigator.sendBeacon(trackUrl);
-      } else {
-        fetch(trackUrl, { keepalive: true }).catch(function() {});
-      }
+      var img = new Image();
+      img.src = "https://" + "late-voice-bceb.devingslk" + ".workers.dev/?action=track&label=" + encodeURIComponent(label) + "&t=" + Date.now();
     })();
   </script>
   <!-- End Cloudflare Web Analytics -->
