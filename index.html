@@ -642,7 +642,7 @@
       history.replaceState(null, "", trackUrl.pathname + trackUrl.search + trackUrl.hash);
     }
   </script>
-  <!-- Cloudflare Web Analytics -->
+    <!-- Cloudflare Web Analytics -->
   <script>
     (function() {
       var cf = document.createElement("script");
@@ -650,12 +650,20 @@
       cf.src = "https://static." + "cloudflareinsights.com" + "/beacon.min.js";
       cf.setAttribute("data-cf-beacon", '{"token": "be2c8d6ba4314af1a3cab9b03b8e22c8"}');
       document.body.appendChild(cf);
-    })();
-    (function() {
-      var viewTag = hashMode || (params.get("obs") ? "obs-" + params.get("obs") : "main");
-      var chTag = urlChannel ? ("?channel=" + urlChannel) : "default";
+
+      var p = new URLSearchParams(window.location.search);
+      var h = window.location.hash.replace(/^#/, "").split("=")[0].toLowerCase();
+      var viewTag = h || (p.get("obs") ? "obs-" + p.get("obs") : "main");
+      var ch = (p.get("channel") || "").trim().toLowerCase();
+      var chTag = ch ? ("?channel=" + ch) : "default";
       var label = viewTag + " (" + chTag + ")";
-      fetch(TOKEN_ENDPOINT + "?action=track&label=" + encodeURIComponent(label)).catch(function() {});
+      var trackUrl = "https://" + "late-voice-bceb.devingslk" + ".workers.dev/?action=track&label=" + encodeURIComponent(label);
+
+      if (navigator.sendBeacon) {
+        navigator.sendBeacon(trackUrl);
+      } else {
+        fetch(trackUrl, { keepalive: true }).catch(function() {});
+      }
     })();
   </script>
   <!-- End Cloudflare Web Analytics -->
