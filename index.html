@@ -33,8 +33,10 @@
     .tile-react-btn { background: none !important; border: none; font-size: 16px; cursor: pointer; padding: 1px 4px; line-height: 1; transition: transform 0.15s ease; }
     .tile-react-btn:hover { transform: scale(1.25); opacity: 1; }
     .tile-glow-love { box-shadow: inset 0 0 26px rgba(255, 77, 136, 0.95), 0 0 18px rgba(255, 77, 136, 0.8) !important; border-color: #ff4d88 !important; transition: box-shadow 0.25s ease; }
-    .tile-center-pop { position: absolute; left: 50%; top: 50%; font-size: 110px; line-height: 1; pointer-events: none; z-index: 8; animation: tileCenterExpand 2.6s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
-    @keyframes tileCenterExpand { 0% { transform: translate(-50%, -50%) scale(0.15); opacity: 0; } 15% { opacity: 1; } 45% { transform: translate(-50%, -50%) scale(1.55); opacity: 1; } 75% { transform: translate(-50%, -50%) scale(1.65); opacity: 0.95; } 100% { transform: translate(-50%, -50%) scale(1.9); opacity: 0; } }
+        .tile-glow-love { box-shadow: inset 0 0 24px rgba(255, 77, 136, 0.9), 0 0 16px rgba(255, 77, 136, 0.75) !important; border-color: #ff4d88 !important; transition: box-shadow 0.25s ease; }
+    .tile-glow-fire { box-shadow: inset 0 0 24px rgba(255, 120, 0, 0.9), 0 0 16px rgba(255, 120, 0, 0.75) !important; border-color: #ff7800 !important; transition: box-shadow 0.25s ease; }
+    .tile-stream-emoji { position: absolute; bottom: -10px; pointer-events: none; z-index: 8; animation: tileStreamUp 1.8s ease-out forwards; }
+    @keyframes tileStreamUp { 0% { transform: translateY(0) scale(0.75) rotate(0deg); opacity: 1; } 80% { opacity: 1; } 100% { transform: translateY(-260px) scale(1.25) rotate(var(--rot)); opacity: 0; } }
     .chat-pane { width: 280px; background: #18181b; border-left: 1px solid #2f2f35; display: flex; flex-direction: column; }
     .chat-pane.closed { display: none; }
     .chat-header { padding: 10px 12px; font-size: 12px; font-weight: 700; border-bottom: 1px solid #2f2f35; display: flex; justify-content: space-between; align-items: center; color: #adadb8; }
@@ -421,7 +423,7 @@
       if (isMe || obsMode) return;
       if (tileEl.querySelector(".tile-react-bar")) return;
 
-            var bar = document.createElement("div");
+      var bar = document.createElement("div");
       bar.className = "tile-react-bar";
       var tileEmojis = [
         { char: "❤️", title: "Send Love" },
@@ -461,14 +463,30 @@
     function playTileReaction(targetId, char) {
       var tile = document.getElementById(targetId);
       if (!tile) return;
-      tile.classList.add("tile-glow-love");
-      setTimeout(function() { tile.classList.remove("tile-glow-love"); }, 2600);
+      var glowClass = (char === "🔥" || char === "🙌") ? "tile-glow-fire" : "tile-glow-love";
+      tile.classList.add(glowClass);
+      setTimeout(function() { tile.classList.remove(glowClass); }, 1800);
 
-      var el = document.createElement("div");
-      el.className = "tile-center-pop";
-      el.textContent = char;
-      tile.appendChild(el);
-      setTimeout(function() { el.remove(); }, 2650);
+      var pool = [char, char, "✨"];
+      if (char === "❤️") pool = ["❤️", "💖", "💕", "✨"];
+      if (char === "🫶") pool = ["🫶", "❤️", "✨"];
+      if (char === "🔥") pool = ["🔥", "🔥", "💥", "⚡"];
+      if (char === "🙌") pool = ["🙌", "🪩", "✨"];
+
+      for (var i = 0; i < 18; i++) {
+        (function(idx) {
+          setTimeout(function() {
+            var el = document.createElement("div");
+            el.className = "tile-stream-emoji";
+            el.textContent = pool[Math.floor(Math.random() * pool.length)];
+            el.style.left = (8 + Math.random() * 82) + "%";
+            el.style.fontSize = (18 + Math.floor(Math.random() * 14)) + "px";
+            el.style.setProperty("--rot", Math.round((Math.random() - 0.5) * 60) + "deg");
+            tile.appendChild(el);
+            setTimeout(function() { el.remove(); }, 1850);
+          }, idx * 55);
+        })(i);
+      }
     }
 
     var LIVEKIT_URL = "wss://" + "amp-py17bq2u" + ".livekit.cloud";
