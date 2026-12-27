@@ -421,16 +421,22 @@
       if (isMe || obsMode) return;
       if (tileEl.querySelector(".tile-react-bar")) return;
 
-      var bar = document.createElement("div");
+            var bar = document.createElement("div");
       bar.className = "tile-react-bar";
-      ["❤️", "🫶"].forEach(function(emoji) {
+      var tileEmojis = [
+        { char: "❤️", title: "Send Love" },
+        { char: "🫶", title: "Heart Hands" },
+        { char: "🔥", title: "Fire Moves" },
+        { char: "🙌", title: "Hands Up" }
+      ];
+      tileEmojis.forEach(function(item) {
         var btn = document.createElement("button");
         btn.className = "tile-react-btn";
-        btn.textContent = emoji;
-        btn.title = emoji === "❤️" ? "Send Love" : "Send Heart Hands";
+        btn.textContent = item.char;
+        btn.title = item.title;
         btn.onclick = function(e) {
           e.stopPropagation();
-          sendTileReaction(tileEl.id, emoji);
+          sendTileReaction(tileEl.id, item.char);
         };
         bar.appendChild(btn);
       });
