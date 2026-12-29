@@ -742,6 +742,19 @@
     } else if (window.matchMedia("(max-width: 768px)").matches) {
       document.getElementById("chatPane").classList.add("closed");
     }
+        function togglePromoModal(show) {
+      var m = document.getElementById("djPromoModal");
+      if (m) m.style.display = show ? "flex" : "none";
+    }
+
+    if (urlChannel && urlChannel !== "ampdjs" && urlChannel !== "djtripinva") {
+      var fdBtn = document.getElementById("forDjsBtn");
+      if (fdBtn) fdBtn.style.display = "none";
+    }
+
+    if (!urlChannel && !hashMode && !obsMode) {
+      togglePromoModal(true);
+    }
   </script>
   <!-- Cloudflare Web Analytics -->
   <script>
