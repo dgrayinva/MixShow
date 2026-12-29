@@ -65,10 +65,34 @@
     body.obs-dj-only .grid-pane { grid-template-columns: 1fr; grid-auto-rows: 100dvh; }
     body.hide-crowd #videoGrid { display: none !important; }
     @media (max-width: 768px) { .split-container { flex-direction: column; } .main-stage { flex: none; height: 36dvh; border-right: none; border-bottom: 1px solid #2f2f35; } .chat-pane { width: 100%; flex: 1; border-left: none; } .split-container.chat-open .grid-pane { display: none; } input { width: 95px; } }
+      #djPromoModal { position: fixed; inset: 0; background: rgba(9, 9, 11, 0.85); backdrop-filter: blur(8px); z-index: 1100; display: none; align-items: center; justify-content: center; padding: 16px; }
+    .promo-card { background: #18181b; border: 1px solid #9147ff; box-shadow: 0 0 36px rgba(145, 71, 255, 0.35); border-radius: 12px; max-width: 480px; width: 100%; padding: 22px; text-align: center; position: relative; }
+    .promo-card h2 { font-size: 20px; color: #fff; margin-bottom: 6px; }
+    .promo-card p { font-size: 13px; color: #adadb8; line-height: 1.45; margin-bottom: 14px; }
+    .promo-bullets { text-align: left; background: #1f1f23; border-radius: 8px; padding: 12px 14px; font-size: 12.5px; color: #efeff1; display: flex; flex-direction: column; gap: 7px; margin-bottom: 16px; }
+    .promo-actions { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+    .promo-actions a, .promo-actions button { padding: 9px 14px; border-radius: 6px; font-size: 13px; font-weight: 700; text-decoration: none; cursor: pointer; }
   </style>
 </head>
 <body>
   <div id="clubFxOverlay"></div>
+    <div id="djPromoModal" onclick="if(event.target===this)togglePromoModal(false)">
+    <div class="promo-card">
+      <button class="toggle" style="position:absolute;top:10px;right:10px;padding:3px 8px;" onclick="togglePromoModal(false)">✕</button>
+      <div style="font-size:11px;font-weight:800;letter-spacing:1.2px;color:#00e5ff;text-transform:uppercase;margin-bottom:4px;">MIXWALL FOR TWITCH DJS &amp; CREATORS</div>
+      <h2>Your Live 15-Camera Dancefloor</h2>
+      <p>Give your viewers a front-row VIP club experience right alongside your Twitch stream—zero downloads required.</p>
+      <div class="promo-bullets">
+        <div>🎥 <strong>15 Live Muted Fan Cams</strong> + interactive ❤️ / 🫶 / 🔥 / 🙌 tile reactions</div>
+        <div>🎛️ <strong>Borderless OBS Overlay</strong> to show the crowd wall directly on your stream</div>
+        <div>💰 <strong>Keep 100% of Fan Revenue</strong> — use as a Twitch sub, Patreon, or $5 VIP pass perk</div>
+      </div>
+      <div class="promo-actions">
+        <button style="background:#2f2f35;color:#fff;" onclick="togglePromoModal(false);window.location.hash='#preview';window.location.reload();">👀 Test With Your Channel</button>
+        <a href="YOUR_STRIPE_OR_CONTACT_URL" target="_blank" style="background:#9147ff;color:#fff;">🚀 Get Your Wall — $25/mo</a>
+      </div>
+    </div>
+  </div>
   <header>
     <div style="display:flex;align-items:center;gap:10px;">
       <svg width="32" height="32" viewBox="0 0 36 36" fill="none" xmlns="http://w3.org">
@@ -97,6 +121,7 @@
       <button id="chatToggleBtn" class="toggle" onclick="toggleChat()">💬 Chat</button>
       <button id="crowdBtn" class="toggle" onclick="toggleCrowd()">Hide Crowd</button>
       <button id="spotlightBtn" class="spotlight" onclick="spotlightRandom()">Spotlight</button>
+      <button class="toggle" style="border:1px solid #9147ff;color:#bf94ff;" onclick="togglePromoModal(true)">✨ For DJs</button>
       <button id="copyFanBtn" style="display:none;background:#00e5ff;color:#09090b;" onclick="copyGuestFanLink()">📋 Copy Fan Link</button>
       <input type="text" id="username" placeholder="Your Name" />
       <button id="joinBtn" onclick="joinWall(false)">Join Wall</button>
@@ -304,6 +329,10 @@
       document.body.classList.toggle("hide-crowd");
       var hidden = document.body.classList.contains("hide-crowd");
       document.getElementById("crowdBtn").textContent = hidden ? "Show Crowd" : "Hide Crowd";
+    }
+
+        function togglePromoModal(show) {
+      document.getElementById("djPromoModal").style.display = show ? "flex" : "none";
     }
 
     var fxTimestamps = [];
