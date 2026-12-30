@@ -506,7 +506,7 @@
       room.localParticipant.publishData(new TextEncoder().encode(payload), { reliable: false });
     }
 
-            function playTileReaction(targetId, char) {
+    function playTileReaction(targetId, char) {
       var tile = document.getElementById(targetId);
       if (!tile) return;
       var glowClass = (char === "🔥" || char === "🙌") ? "tile-glow-fire" : "tile-glow-love";
@@ -530,28 +530,6 @@
         setTimeout(function() { leftArm.remove(); rightArm.remove(); }, 2450);
         return;
       }
-
-      var pool = [char, char, "✨"];
-      if (char === "❤️") pool = ["❤️", "💖", "💕", "✨"];
-      if (char === "🫶") pool = ["🫶", "❤️", "✨"];
-      if (char === "🔥") pool = ["🔥", "🔥", "💥", "⚡"];
-      if (char === "🙌") pool = ["🙌", "🪩", "✨"];
-
-      for (var i = 0; i < 18; i++) {
-        (function(idx) {
-          setTimeout(function() {
-            var el = document.createElement("div");
-            el.className = "tile-stream-emoji";
-            el.textContent = pool[Math.floor(Math.random() * pool.length)];
-            el.style.left = (8 + Math.random() * 82) + "%";
-            el.style.fontSize = (18 + Math.floor(Math.random() * 14)) + "px";
-            el.style.setProperty("--rot", Math.round((Math.random() - 0.5) * 60) + "deg");
-            tile.appendChild(el);
-            setTimeout(function() { el.remove(); }, 1850);
-          }, idx * 55);
-        })(i);
-      }
-    }
 
       var pool = [char, char, "✨"];
       if (char === "❤️") pool = ["❤️", "💖", "💕", "✨"];
