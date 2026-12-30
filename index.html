@@ -89,7 +89,7 @@
       </div>
       <div class="promo-actions">
         <button style="background:#2f2f35;color:#fff;" onclick="togglePromoModal(false);window.location.hash='#preview';window.location.reload();">👀 Test With Your Channel</button>
-                        <button style="background:#9147ff;color:#fff;border:none;" onclick="window.location.href='mailto:'+'devingslk'+'@https://hotmail.com('MIXWALL DJ Access')+'&body='+encodeURIComponent('Hey! I want to get MIXWALL set up for my stream.\n\nMy Twitch Username: ')">📩 Request Your Wall</button>
+        <button style="background:#9147ff;color:#fff;" onclick="requestMixwallEmail()">📩 Request Your Wall</button>
       </div>
     </div>
   </div>
@@ -333,6 +333,14 @@
 
         function togglePromoModal(show) {
       document.getElementById("djPromoModal").style.display = show ? "flex" : "none";
+    }
+
+        function requestMixwallEmail() {
+      var user = "devingslk";
+      var host = "hotmail.com";
+      var subj = encodeURIComponent("MIXWALL DJ Access");
+      var body = encodeURIComponent("Hey! I want to get MIXWALL set up for my stream.\n\nMy Twitch Username: ");
+      window.location.href = "mailto:" + user + "@" + host + "?subject=" + subj + "&body=" + body;
     }
 
     var fxTimestamps = [];
