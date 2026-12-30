@@ -32,14 +32,12 @@
     .video-tile:hover .tile-react-bar, .video-tile.show-react .tile-react-bar, .main-stage:hover .tile-react-bar, .main-stage.show-react .tile-react-bar { opacity: 1; }
     .tile-react-btn { background: none !important; border: none; font-size: 16px; cursor: pointer; padding: 1px 4px; line-height: 1; transition: transform 0.15s ease; }
     .tile-react-btn:hover { transform: scale(1.25); opacity: 1; }
-        .tile-hug-wrap { position: absolute; inset: 0; pointer-events: none; z-index: 8; overflow: hidden; display: flex; align-items: center; justify-content: center; }
-    .tile-hug-svg { width: 100%; height: 100%; overflow: visible; }
-    .hug-arm-l { transform-origin: 0% 50%; animation: svgHugLeft 2.4s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
-    .hug-arm-r { transform-origin: 100% 50%; animation: svgHugRight 2.4s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
-    .hug-heart-pop { transform-origin: 100px 62px; animation: hugHeartPulse 2.4s ease-in-out forwards; }
-    @keyframes svgHugLeft { 0% { transform: translateX(-110px) rotate(-14deg); opacity: 0; } 15% { opacity: 1; } 28%, 72% { transform: translateX(0px) rotate(0deg); opacity: 1; } 100% { transform: translateX(-110px) rotate(-14deg); opacity: 0; } }
-    @keyframes svgHugRight { 0% { transform: translateX(110px) rotate(14deg); opacity: 0; } 15% { opacity: 1; } 28%, 72% { transform: translateX(0px) rotate(0deg); opacity: 1; } 100% { transform: translateX(110px) rotate(14deg); opacity: 0; } }
-    @keyframes hugHeartPulse { 0%, 22% { transform: scale(0); opacity: 0; } 35% { transform: scale(1.25); opacity: 1; } 50% { transform: scale(0.95); opacity: 1; } 65% { transform: scale(1.15); opacity: 1; } 85%, 100% { transform: scale(0); opacity: 0; } }
+    .tile-hug-arm { position: absolute; top: 50%; height: 26px; width: 56%; background: linear-gradient(90deg, #ff9a44, #ff4d88); border-radius: 999px; display: flex; align-items: center; pointer-events: none; z-index: 8; box-shadow: 0 4px 12px rgba(0,0,0,0.45); }
+    .tile-hug-left { left: -60%; justify-content: flex-end; padding-right: 2px; animation: hugFromLeft 2.4s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    .tile-hug-right { right: -60%; justify-content: flex-start; padding-left: 2px; animation: hugFromRight 2.4s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    .tile-hug-hand { font-size: 32px; line-height: 1; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.4)); }
+    @keyframes hugFromLeft { 0% { left: -60%; transform: translateY(-50%); } 25%, 70% { left: -4%; transform: translateY(-50%); } 100% { left: -60%; transform: translateY(-50%); } }
+    @keyframes hugFromRight { 0% { right: -60%; transform: translateY(-50%); } 25%, 70% { right: -4%; transform: translateY(-50%); } 100% { right: -60%; transform: translateY(-50%); } }
     @keyframes tileSqueeze { 0%, 100% { transform: scale(1); } 30% { transform: scale(0.95); } 50% { transform: scale(1.02); } 70% { transform: scale(0.98); } }
     .tile-squeezing { animation: tileSqueeze 1.6s ease-in-out; }
     .tile-glow-love { box-shadow: inset 0 0 26px rgba(255, 77, 136, 0.95), 0 0 18px rgba(255, 77, 136, 0.8) !important; border-color: #ff4d88 !important; transition: box-shadow 0.25s ease; }
@@ -508,40 +506,52 @@
       room.localParticipant.publishData(new TextEncoder().encode(payload), { reliable: false });
     }
 
-        function playTileReaction(targetId, char) {
+            function playTileReaction(targetId, char) {
       var tile = document.getElementById(targetId);
       if (!tile) return;
       var glowClass = (char === "🔥" || char === "🙌") ? "tile-glow-fire" : "tile-glow-love";
       tile.classList.add(glowClass);
       setTimeout(function() { tile.classList.remove(glowClass); }, 2400);
 
-            if (char === "🤗") {
+      if (char === "🤗") {
         tile.classList.add("tile-squeezing");
         setTimeout(function() { tile.classList.remove("tile-squeezing"); }, 1650);
 
-        var wrap = document.createElement("div");
-        wrap.className = "tile-hug-wrap";
-        wrap.innerHTML =
-          '<svg class="tile-hug-svg" viewBox="0 0 200 120" preserveAspectRatio="none">' +
-            '<defs>' +
-              '<linearGradient id="hugGradL" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#9147ff"/><stop offset="100%" stop-color="#ff4d88"/></linearGradient>' +
-              '<linearGradient id="hugGradR" x1="100%" y1="0%" x2="0%" y2="0%"><stop offset="0%" stop-color="#00e5ff"/><stop offset="100%" stop-color="#ff4d88"/></linearGradient>' +
-            '</defs>' +
-            '<g class="hug-arm-l">' +
-              '<path d="M -15 36 Q 48 34, 96 58" fill="none" stroke="url(#hugGradL)" stroke-width="18" stroke-linecap="round"/>' +
-              '<circle cx="98" cy="59" r="11" fill="#ffbe76" stroke="#ff4d88" stroke-width="2.5"/>' +
-            '</g>' +
-            '<g class="hug-arm-r">' +
-              '<path d="M 215 84 Q 152 86, 104 62" fill="none" stroke="url(#hugGradR)" stroke-width="18" stroke-linecap="round"/>' +
-              '<circle cx="102" cy="61" r="11" fill="#ffbe76" stroke="#ff4d88" stroke-width="2.5"/>' +
-            '</g>' +
-            '<text class="hug-heart-pop" x="100" y="42" text-anchor="middle" font-size="24">💖</text>' +
-          '</svg>';
+        var leftArm = document.createElement("div");
+        leftArm.className = "tile-hug-arm tile-hug-left";
+        leftArm.innerHTML = '<span class="tile-hug-hand">🫱</span>';
 
-        tile.appendChild(wrap);
-        setTimeout(function() { wrap.remove(); }, 2450);
+        var rightArm = document.createElement("div");
+        rightArm.className = "tile-hug-arm tile-hug-right";
+        rightArm.innerHTML = '<span class="tile-hug-hand">🫲</span>';
+
+        tile.appendChild(leftArm);
+        tile.appendChild(rightArm);
+        setTimeout(function() { leftArm.remove(); rightArm.remove(); }, 2450);
         return;
       }
+
+      var pool = [char, char, "✨"];
+      if (char === "❤️") pool = ["❤️", "💖", "💕", "✨"];
+      if (char === "🫶") pool = ["🫶", "❤️", "✨"];
+      if (char === "🔥") pool = ["🔥", "🔥", "💥", "⚡"];
+      if (char === "🙌") pool = ["🙌", "🪩", "✨"];
+
+      for (var i = 0; i < 18; i++) {
+        (function(idx) {
+          setTimeout(function() {
+            var el = document.createElement("div");
+            el.className = "tile-stream-emoji";
+            el.textContent = pool[Math.floor(Math.random() * pool.length)];
+            el.style.left = (8 + Math.random() * 82) + "%";
+            el.style.fontSize = (18 + Math.floor(Math.random() * 14)) + "px";
+            el.style.setProperty("--rot", Math.round((Math.random() - 0.5) * 60) + "deg");
+            tile.appendChild(el);
+            setTimeout(function() { el.remove(); }, 1850);
+          }, idx * 55);
+        })(i);
+      }
+    }
 
       var pool = [char, char, "✨"];
       if (char === "❤️") pool = ["❤️", "💖", "💕", "✨"];
