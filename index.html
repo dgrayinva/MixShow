@@ -843,23 +843,22 @@
         emptyMinutes = 0;
       }
     }, 60000);
-        if (params.get("autovibe") === "true") {
+      if (params.get("autovibe") === "true") {
       var ph = document.getElementById("placeholderTile");
       if (ph) ph.remove();
       var demoFans = [
-        { name: "Maya", bg: "radial-gradient(circle at 30% 30%, #ff4d88, #2b1055)", icon: "💃" },
-        { name: "Alex", bg: "radial-gradient(circle at 70% 20%, #00e5ff, #0f2027)", icon: "🕺" },
-        { name: "Chris", bg: "radial-gradient(circle at 40% 70%, #9147ff, #1a0b2e)", icon: "🎧" },
-        { name: "Jordan", bg: "radial-gradient(circle at 60% 40%, #ff9a44, #2c1618)", icon: "🙌" },
-        { name: "Sam", bg: "radial-gradient(circle at 20% 60%, #00f2fe, #1b1b3a)", icon: "🔥" },
-        { name: "Elena", bg: "radial-gradient(circle at 80% 70%, #f953c6, #240b36)", icon: "🪩" }
+        { name: "Maya", img: "https://unsplash.com" },
+        { name: "Alex", img: "https://unsplash.com" },
+        { name: "Chris", img: "https://unsplash.com" },
+        { name: "Jordan", img: "https://unsplash.com" },
+        { name: "Sam", img: "https://unsplash.com" },
+        { name: "Elena", img: "https://unsplash.com" }
       ];
       demoFans.forEach(function(f, idx) {
         var tile = document.createElement("div");
         tile.className = "video-tile";
         tile.id = "demo-tile-" + idx;
-        tile.style.background = f.bg;
-        tile.innerHTML = '<div style="font-size:46px;animation:tileSqueeze 1.1s infinite ease-in-out;">' + f.icon + '</div><div class="name-tag">' + f.name + '</div>';
+        tile.innerHTML = '<img src="' + f.img + '" alt="' + f.name + '" style="width:100%;height:100%;object-fit:cover;animation:tileSqueeze 1.4s infinite ease-in-out;animation-delay:' + (idx * 0.2) + 's;" /><div class="name-tag">' + f.name + '</div>';
         document.getElementById("videoGrid").appendChild(tile);
       });
       updateCount();
