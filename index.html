@@ -73,7 +73,8 @@
     body.obs-dj-only .grid-pane { grid-template-columns: 1fr; grid-auto-rows: 100dvh; }
     body.hide-crowd #videoGrid { display: none !important; }
     @media (max-width: 768px) { .split-container { flex-direction: column; } .main-stage { flex: none; height: 36dvh; border-right: none; border-bottom: 1px solid #2f2f35; } .chat-pane { width: 100%; flex: 1; border-left: none; } .split-container.chat-open .grid-pane { display: none; } input { width: 95px; } }
-      #djPromoModal { position: fixed; inset: 0; background: rgba(9, 9, 11, 0.85); backdrop-filter: blur(8px); z-index: 1100; display: none; align-items: center; justify-content: center; padding: 16px; }
+    @media (max-width: 768px) { .split-container { flex-direction: column; } .main-stage { flex: none; height: 36dvh; border-right: none; border-bottom: 1px solid #2f2f35; } .grid-pane { overflow-y: auto; grid-auto-rows: minmax(130px, 1fr); } .chat-pane { width: 100%; flex: 1; border-left: none; } .split-container.chat-open .grid-pane { display: none; } input { width: 95px; } }
+    #djPromoModal { position: fixed; inset: 0; background: rgba(9, 9, 11, 0.85); backdrop-filter: blur(8px); z-index: 1100; display: none; align-items: center; justify-content: center; padding: 16px; }
     .promo-card { background: #18181b; border: 1px solid #9147ff; box-shadow: 0 0 36px rgba(145, 71, 255, 0.35); border-radius: 12px; max-width: 480px; width: 100%; padding: 22px; text-align: center; position: relative; }
     .promo-card h2 { font-size: 20px; color: #fff; margin-bottom: 6px; }
     .promo-card p { font-size: 13px; color: #adadb8; line-height: 1.45; margin-bottom: 14px; }
@@ -133,6 +134,7 @@
       <button id="copyFanBtn" style="display:none;background:#00e5ff;color:#09090b;" onclick="copyGuestFanLink()">📋 Copy Fan Link</button>
       <input type="text" id="username" placeholder="Your Name" />
       <button id="joinBtn" onclick="joinWall(false)">Join Wall</button>
+      <button id="hostCamBtn" style="display:none;background:#00e5ff;color:#09090b;" onclick="enableHostCamera()">🎥 Cam On</button>
       <button id="leaveBtn" class="leave" onclick="leaveWall()">Leave</button>
     </div>
   </header>
@@ -777,6 +779,36 @@
     } else if (window.matchMedia("(max-width: 768px)").matches) {
       document.getElementById("chatPane").classList.add("closed");
     }
+
+        async function enableHostCamera() {
+      if (!room || room.state !== "connected") return;
+      var btn = document.getElementById("hostCamBtn");
+      btn.disabled = true;
+      btn.textContent = "Starting Cam...";
+      try {
+        await room.localParticipant.setCameraEnabled(true, { resolution: { width: 1280, height: 720, frameRate: 30 } });
+        var pubs = Array.from(room.localParticipant.videoTrackPublications.values());
+        var firstPub = pubs.shift();
+        var name = document.getElementById("username").value.trim() || "DJ";
+        if (firstPub && firstPub.track) {
+          attachTrack(firstPub.track, name + " (You)", JSON.stringify({ role: role }), true);
+        }
+        btn.style.display = "none";
+      } catch (e) {
+        alert("Camera error: " + e.message);
+        btn.disabled = false;
+        btn.textContent = "🎥 Cam On";
+      }
+    }
+
+    if (isHost && !obsMode) {
+      joinWall(true).then(function() {
+        if (room && room.state === "connected") {
+          document.getElementById("hostCamBtn").style.display = "inline-block";
+        }
+      });
+    }
+
         function togglePromoModal(show) {
       var m = document.getElementById("djPromoModal");
       if (m) m.style.display = show ? "flex" : "none";
