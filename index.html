@@ -822,6 +822,53 @@
     if (!urlChannel && !hashMode && !obsMode) {
       togglePromoModal(true);
     }
+        var emptyMinutes = 0;
+    setInterval(function() {
+      if (!room || room.state !== "connected") {
+        emptyMinutes = 0;
+        return;
+      }
+      var remoteCams = Array.from(document.querySelectorAll(".video-tile")).filter(function(t) {
+        return t.id !== "placeholderTile" && !t.classList.contains("is-me");
+      }).length;
+
+      if (remoteCams === 0) {
+        emptyMinutes = emptyMinutes + 1;
+        if (emptyMinutes >= 30) {
+          emptyMinutes = 0;
+          leaveWall();
+          appendChat("⏱️ MIXWALL", "Disconnected automatically after 30 minutes with no guests.", "dj");
+        }
+      } else {
+        emptyMinutes = 0;
+      }
+    }, 60000);
+        if (params.get("autovibe") === "true") {
+      var ph = document.getElementById("placeholderTile");
+      if (ph) ph.remove();
+      var demoFans = [
+        { name: "Maya", bg: "radial-gradient(circle at 30% 30%, #ff4d88, #2b1055)", icon: "💃" },
+        { name: "Alex", bg: "radial-gradient(circle at 70% 20%, #00e5ff, #0f2027)", icon: "🕺" },
+        { name: "Chris", bg: "radial-gradient(circle at 40% 70%, #9147ff, #1a0b2e)", icon: "🎧" },
+        { name: "Jordan", bg: "radial-gradient(circle at 60% 40%, #ff9a44, #2c1618)", icon: "🙌" },
+        { name: "Sam", bg: "radial-gradient(circle at 20% 60%, #00f2fe, #1b1b3a)", icon: "🔥" },
+        { name: "Elena", bg: "radial-gradient(circle at 80% 70%, #f953c6, #240b36)", icon: "🪩" }
+      ];
+      demoFans.forEach(function(f, idx) {
+        var tile = document.createElement("div");
+        tile.className = "video-tile";
+        tile.id = "demo-tile-" + idx;
+        tile.style.background = f.bg;
+        tile.innerHTML = '<div style="font-size:46px;animation:tileSqueeze 1.1s infinite ease-in-out;">' + f.icon + '</div><div class="name-tag">' + f.name + '</div>';
+        document.getElementById("videoGrid").appendChild(tile);
+      });
+      updateCount();
+
+      setTimeout(function() { appendChat("Maya", "This track is unreal!! 🔥🔥", "fan"); playTileReaction("demo-tile-0", "🤗"); }, 2500);
+      setTimeout(function() { appendChat("Alex", "Sending love from Chicago 🙌", "fan"); playTileReaction("demo-tile-1", "🔥"); }, 5500);
+      setTimeout(function() { triggerHeartPop(); playClubFx("fog"); }, 8500);
+      setTimeout(function() { appendChat("Jordan", "Best Friday night vibe on Twitch 🪩", "fan"); triggerBurst("🎉"); playTileReaction("demo-tile-3", "🫶"); }, 11500);
+    }
   </script>
   <!-- Cloudflare Web Analytics -->
   <script>
