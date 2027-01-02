@@ -98,6 +98,7 @@
       </div>
       <div class="promo-actions">
         <button style="background:#2f2f35;color:#fff;" onclick="togglePromoModal(false);window.location.hash='#preview';window.location.reload();">👀 Test With Your Channel</button>
+        <a href="plans.html" style="background:#1f1f23;border:1px solid #3a3a3d;color:#00e5ff;">📋 Plans &amp; Pricing</a>
         <button style="background:#9147ff;color:#fff;" onclick="requestMixwallEmail()">📩 Request Your Wall</button>
       </div>
     </div>
