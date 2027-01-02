@@ -843,16 +843,17 @@
         emptyMinutes = 0;
       }
     }, 60000);
-    if (params.get("autovibe") === "true") {
+
+      if (params.get("autovibe") === "true") {
       var ph = document.getElementById("placeholderTile");
       if (ph) ph.remove();
       var demoFans = [
-        { name: "Maya", bg: "radial-gradient(circle at 30% 30%, #ff4d88, #2b1055)", face: "🥳" },
+        { name: "Maya", bg: "radial-gradient(circle at 30% 30%, #ff4d88, #2b1055)", face: "🤩" },
         { name: "Alex", bg: "radial-gradient(circle at 70% 20%, #00e5ff, #0f2027)", face: "😎" },
         { name: "Chris", bg: "radial-gradient(circle at 40% 70%, #9147ff, #1a0b2e)", face: "🤩" },
         { name: "Jordan", bg: "radial-gradient(circle at 60% 40%, #ff9a44, #2c1618)", face: "😍" },
         { name: "Sam", bg: "radial-gradient(circle at 20% 60%, #00f2fe, #1b1b3a)", face: "😁" },
-        { name: "Elena", bg: "radial-gradient(circle at 80% 70%, #f953c6, #240b36)", face: "😎" }
+        { name: "Elena", bg: "radial-gradient(circle at 80% 70%, #f953c6, #240b36)", face: "🤪" }
       ];
       demoFans.forEach(function(f, idx) {
         var tile = document.createElement("div");
@@ -864,6 +865,7 @@
       });
       updateCount();
 
+      function runAutoShowreel() {
       setTimeout(function() { appendChat("Maya", "This track is unreal!! 🔥🔥", "fan"); playTileReaction("demo-tile-0", "🤗"); }, 2500);
       setTimeout(function() { triggerHeartPop(); playClubFx("strobe"); }, 8500);
       setTimeout(function() { appendChat("Sam", "FIRE!! 🔥🔥🔥🔥", "fan"); playTileReaction("demo-tile-0", "🤗"); }, 2500);
@@ -871,6 +873,12 @@
       setTimeout(function() { appendChat("Elena", "Glad you made it", "fan"); playTileReaction("demo-tile-4", "🔥"); }, 7500);
       setTimeout(function() { triggerHeartPop(); playClubFx("fog"); }, 10500);
       setTimeout(function() { appendChat("Jordan", "Best night on Twitch 🪩", "fan"); triggerBurst("🔥"); playTileReaction("demo-tile-3", "🫶"); }, 13500);
+      }
+
+      setTimeout(function() {
+        runAutoShowreel();
+        setInterval(runAutoShowreel, 14000);
+      }, 7000);
     }
   </script>
   <!-- Cloudflare Web Analytics -->
