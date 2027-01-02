@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MIXWALL — Plans &amp; Event Passes for Twitch DJs &amp; Creators</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: #0e0e10; color: #efeff1; line-height: 1.5; padding: 24px 16px 48px; }
+    .wrap { max-width: 960px; margin: 0 auto; }
+    header { display: flex; justify-content: space-between; align-items: center; padding-bottom: 24px; border-bottom: 1px solid #2f2f35; margin-bottom: 32px; flex-wrap: wrap; gap: 12px; }
+    .brand { font-size: 22px; font-weight: 900; letter-spacing: 1px; color: #fff; text-decoration: none; }
+    .brand span { color: #00e5ff; }
+    .back-btn { background: #1f1f23; color: #efeff1; border: 1px solid #3a3a3d; padding: 8px 14px; border-radius: 6px; text-decoration: none; font-size: 13px; font-weight: 600; }
+    .hero { text-align: center; max-width: 680px; margin: 0 auto 36px; }
+    .hero h1 { font-size: 32px; font-weight: 800; color: #fff; margin-bottom: 10px; }
+    .hero p { color: #adadb8; font-size: 15px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 20px; margin-bottom: 40px; }
+    .card { background: #18181b; border: 1px solid #2f2f35; border-radius: 12px; padding: 24px; display: flex; flex-direction: column; justify-content: space-between; }
+    .card.featured { border: 2px solid #9147ff; box-shadow: 0 0 28px rgba(145, 71, 255, 0.25); position: relative; }
+    .badge { position: absolute; top: -12px; right: 16px; background: #9147ff; color: #fff; font-size: 11px; font-weight: 800; padding: 3px 10px; border-radius: 999px; letter-spacing: 0.5px; }
+    .tier-name { font-size: 14px; font-weight: 800; color: #00e5ff; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 6px; }
+    .price { font-size: 34px; font-weight: 900; color: #fff; margin-bottom: 6px; }
+    .price span { font-size: 14px; font-weight: 500; color: #adadb8; }
+    .desc { font-size: 13px; color: #adadb8; margin-bottom: 18px; }
+    ul { list-style: none; display: flex; flex-direction: column; gap: 9px; font-size: 13.5px; margin-bottom: 24px; }
+    li::before { content: "✓ "; color: #00e5ff; font-weight: 800; }
+    .cta { display: block; text-align: center; background: #2f2f35; color: #fff; padding: 11px 16px; border-radius: 8px; font-weight: 700; font-size: 14px; border: none; cursor: pointer; width: 100%; }
+    .card.featured .cta { background: #9147ff; }
+    .faq { background: #18181b; border: 1px solid #2f2f35; border-radius: 12px; padding: 24px; }
+    .faq h2 { font-size: 18px; margin-bottom: 14px; color: #fff; }
+    .faq-item { margin-bottom: 14px; }
+    .faq-item strong { display: block; color: #efeff1; font-size: 14px; margin-bottom: 3px; }
+    .faq-item p { color: #adadb8; font-size: 13px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <a class="brand" href="index.html">MIX<span>WALL</span></a>
+      <a class="back-btn" href="index.html">← Back to Live App</a>
+    </header>
+
+    <div class="hero">
+      <h1>Turn Your Stream Into a Live 15-Cam Dancefloor</h1>
+      <p>Zero downloads for your viewers. Zero audio interference. Works right alongside your existing Twitch stream.</p>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <div>
+          <div class="tier-name">1-Night Event Pass</div>
+          <div class="price">$10 <span>/ single show</span></div>
+          <div class="desc">Ideal for birthday sets, album releases, or testing MIXWALL with your community.</div>
+          <ul>
+            <li>Up to 15 live muted fan webcams</li>
+            <li>Interactive 🤗 hug &amp; ❤️/🔥 tile reactions</li>
+            <li>Synced club FX (confetti, fog, strobe)</li>
+            <li>Private Host moderation (Kick &amp; Block)</li>
+            <li>Up to 3 hours of live crowd wall time</li>
+          </ul>
+        </div>
+        <button class="cta" onclick="inquire('1-Night Event Pass ($10)')">Book 1-Night Pass</button>
+      </div>
+
+      <div class="card featured">
+        <div class="badge">MOST POPULAR</div>
+        <div>
+          <div class="tier-name">Resident DJ Plan</div>
+          <div class="price">$25 <span>/ month</span></div>
+          <div class="desc">Built for weekly Twitch DJs, live musicians, and dance/fitness creators.</div>
+          <ul>
+            <li>Permanent private room &amp; fan link</li>
+            <li>Up to 15 live muted fan cameras</li>
+            <li>12 hours/mo live wall time (4 weekly shows)</li>
+            <li>Keep 100% of your VIP pass or sub perks</li>
+            <li>Optional borderless broadcast overlay</li>
+          </ul>
+        </div>
+        <button class="cta" onclick="inquire('Resident DJ Plan ($25/mo)')">Get Resident Access</button>
+      </div>
+
+      <div class="card">
+        <div>
+          <div class="tier-name">Showcase &amp; Pro</div>
+          <div class="price">$49 <span>/ month</span></div>
+          <div class="desc">For multi-night residents and weekend headline showcases.</div>
+          <ul>
+            <li>Everything in Resident DJ Plan</li>
+            <li>25 hours/mo of live crowd wall time</li>
+            <li>Priority onboarding &amp; key rotation</li>
+            <li>Custom room branding support</li>
+          </ul>
+        </div>
+        <button class="cta" onclick="inquire('Showcase & Pro Plan ($49/mo)')">Request Pro Access</button>
+      </div>
+    </div>
+
+    <div class="faq">
+      <h2>Quick Questions</h2>
+      <div class="faq-item">
+        <strong>Do my viewers need to download an app or create an account?</strong>
+        <p>No. Fans simply click your link in Twitch chat, type their name, and turn on their camera right inside Chrome or Safari.</p>
+      </div>
+      <div class="faq-item">
+        <strong>Will fan microphones interfere with my music?</strong>
+        <p>Never. All participant microphones are locked to muted at the server level—only silent video, chat, and visual reactions come through.</p>
+      </div>
+      <div class="faq-item">
+        <strong>Do I have to change my OBS or streaming setup?</strong>
+        <p>No. MIXWALL runs in a normal browser window alongside your stream. An optional borderless overlay link is included if you ever want the crowd visible on your broadcast.</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function inquire(planName) {
+      var user = "devingslk";
+      var host = "hotmail.com";
+      var subj = encodeURIComponent("MIXWALL Inquiry — " + planName);
+      var body = encodeURIComponent("Hey MIXWALL!\n\nI'm interested in: " + planName + "\nMy Twitch Username: \nPreferred Show Date/Day: ");
+      window.location.href = "mailto:" + user + "@" + host + "?subject=" + subj + "&body=" + body;
+    }
+  </script>
+</body>
+</html>
