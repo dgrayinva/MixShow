@@ -119,7 +119,7 @@
         <span style="font-size:10px;letter-spacing:1.1px;color:#bf94ff;font-weight:700;text-transform:uppercase;">Feel The Beat. See The Crowd.</span>
       </div>
     </div>
-    <div class="controls">
+       <div class="controls">
       <button class="emoji-btn" title="Confetti Burst" onclick="sendEmoji('🎉', true)">🎉</button>
       <button class="emoji-btn" title="Fireworks Burst" onclick="sendEmoji('🎆', true)">🎆</button>
       <button class="emoji-btn" title="Fire Explosion" onclick="sendEmoji('🔥', true)">🔥</button>
@@ -132,7 +132,7 @@
       <button id="chatToggleBtn" class="toggle" onclick="toggleChat()">💬 Chat</button>
       <button id="crowdBtn" class="toggle" onclick="toggleCrowd()">Hide Crowd</button>
       <button id="spotlightBtn" class="spotlight" onclick="spotlightRandom()">Spotlight</button>
-      <button class="toggle" style="border:1px solid #9147ff;color:#bf94ff;" onclick="togglePromoModal(true)">✨ For DJs</button>
+      <button id="forDjsBtn" class="toggle" style="border:1px solid #9147ff;color:#bf94ff;" onclick="togglePromoModal(true)">✨ For DJs</button>
       <button id="copyFanBtn" style="display:none;background:#00e5ff;color:#09090b;" onclick="copyGuestFanLink()">📋 Copy Fan Link</button>
       <input type="text" id="username" placeholder="Your Name" />
       <button id="joinBtn" onclick="joinWall(false)">Join Wall</button>
@@ -142,11 +142,17 @@
   </header>
   <div class="split-container" id="splitContainer">
     <div class="main-stage" id="twitchBox">
-      <select id="channelSwitch" onchange="switchTwitchChannel(this.value)">
-        <option value="ampdjs">Live: ampdjs</option>
-        <option value="djtripinva">Test: djtripinva</option>
-        <option value="none">Host Mode: Preview Off (Saves OBS CPU)</option>
-      </select>
+      <div style="position:absolute;top:10px;left:10px;z-index:10;display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+        <select id="channelSwitch" style="position:static;" onchange="switchTwitchChannel(this.value)">
+          <option value="ampdjs">Live: ampdjs</option>
+          <option value="djtripinva">Test: djtripinva</option>
+          <option value="none">Host Mode: Preview Off (Saves OBS CPU)</option>
+        </select>
+        <div id="raidControls" style="display:none;gap:5px;align-items:center;">
+          <input id="raidChannelInput" type="text" placeholder="Next DJ Twitch..." style="width:130px;padding:5px 8px;font-size:12px;background:rgba(24,24,27,0.9);color:#fff;border:1px solid #9147ff;border-radius:6px;" />
+          <button class="toggle" style="background:#9147ff;color:#fff;padding:5px 10px;font-size:12px;" onclick="broadcastChannelSwitch()">🚂 Switch All</button>
+        </div>
+      </div>
       <div class="name-tag">Main Broadcast</div>
     </div>
     <div class="grid-pane" id="videoGrid">
@@ -224,6 +230,7 @@
           sel.style.display = "block";
           sel.value = "none";
           switchTwitchChannel("none");
+          document.getElementById("raidControls").style.display = "flex";
         } else {
           switchTwitchChannel(activeChannel);
           if (isDJ) sel.style.display = "block";
@@ -675,7 +682,7 @@
           if (el) el.remove();
           updateCount();
         });
-        room.on(LivekitClient.RoomEvent.Disconnected, function() { leaveWall(); });
+                room.on(LivekitClient.RoomEvent.Disconnected, function() { leaveWall(); });
         room.on(LivekitClient.RoomEvent.DataReceived, function(payload) {
           try {
             var msg = JSON.parse(new TextDecoder().decode(payload));
@@ -688,6 +695,9 @@
               playClubFx(msg.mode);
             } else if (msg.type === "heartpop") {
               triggerHeartPop();
+            } else if (msg.type === "switchchannel" && msg.channel) {
+              switchTwitchChannel(msg.channel);
+              appendChat("🚂 RAID TRAIN", "Now watching: " + msg.channel, "dj");
             } else if (msg.type === "tilereact") {
               playTileReaction(msg.targetId, msg.char);
             }
@@ -870,7 +880,7 @@
       function runAutoShowreel() {
       setTimeout(function() { appendChat("Maya", "This track is unreal!! 🔥🔥", "fan"); playTileReaction("demo-tile-0", "🤗"); }, 2500);
       setTimeout(function() { triggerHeartPop(); playClubFx("strobe"); }, 8500);
-      setTimeout(function() { appendChat("Sam", "FIRE!! 🔥🔥🔥🔥", "fan"); playTileReaction("demo-tile-0", "🤗"); }, 2500);
+      setTimeout(function() { appendChat("Sam", "FIRE!! 🔥🔥🔥🔥", "fan"); playTileReaction("demo-tile-0", "🤗"); }, 4000);
       setTimeout(function() { appendChat("Alex", "Sending love from Chicago 🙌", "fan"); playTileReaction("demo-tile-1", "🔥"); }, 5500);
       setTimeout(function() { appendChat("Elena", "Glad you made it", "fan"); playTileReaction("demo-tile-4", "🔥"); }, 7500);
       setTimeout(function() { triggerHeartPop(); playClubFx("fog"); }, 10500);
@@ -881,6 +891,18 @@
         runAutoShowreel();
         setInterval(runAutoShowreel, 14000);
       }, 7000);
+    }
+      function broadcastChannelSwitch() {
+      var ch = document.getElementById("raidChannelInput").value.trim().toLowerCase();
+      if (!ch) return;
+      switchTwitchChannel(ch);
+      if (room && room.state === "connected") {
+        room.localParticipant.publishData(
+          new TextEncoder().encode(JSON.stringify({ type: "switchchannel", channel: ch })),
+          { reliable: true }
+        );
+        appendChat("🚂 RAID TRAIN", "Switched main broadcast to " + ch + " for everyone!", "dj");
+      }
     }
   </script>
   <!-- Cloudflare Web Analytics -->
